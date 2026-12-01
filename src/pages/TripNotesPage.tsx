@@ -35,6 +35,8 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
   /** + 로 막 추가한 칸 — 그 칸에 바로 커서를 둔다 */
   const [focusId, setFocusId] = useState('')
   const [savedFlash, setSavedFlash] = useState(false)
+  /** 펼쳐진 메모 (아코디언 — 한 번에 하나만) */
+  const [openNoteId, setOpenNoteId] = useState('')
   /** 모바일(좁은 화면)에서 보여 줄 탭 — 넓은 화면은 탭 없이 둘 다 보인다 */
   const [tab, setTab] = useState<'checklist' | 'notes'>('checklist')
 
@@ -59,6 +61,7 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
     const item: NoteItem = { id: uuid(), text: '' }
     setNotes([...notes, item])
     setFocusId(item.id)
+    setOpenNoteId(item.id)
   }
 
   const doneCount = filled(checklist).filter((item) => item.done).length
@@ -71,9 +74,7 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
           <Link to={`/trips/${trip.id}`} className="back-link">
             ← Trip Log
           </Link>
-          <div className="detail-top__actions">
-            {savedFlash && <span className="save-flash">저장됨</span>}
-          </div>
+          <div className="detail-top__actions">{savedFlash && <span className="save-flash">저장됨</span>}</div>
         </div>
       </header>
 
@@ -156,9 +157,7 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
                       value={item.text}
                       onChange={(e) =>
                         setChecklist(
-                          checklist.map((entry) =>
-                            entry.id === item.id ? { ...entry, text: e.target.value } : entry,
-                          ),
+                          checklist.map((entry) => (entry.id === item.id ? { ...entry, text: e.target.value } : entry)),
                         )
                       }
                       onBlur={() => saveChecklist(checklist)}
@@ -204,35 +203,57 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
               <p className="notes-panel__empty">+ 를 눌러 메모를 추가하세요</p>
             ) : (
               <ul className="notes-list">
-                {notes.map((item) => (
-                  <li key={item.id} className="memo-row">
-                    <textarea
-                      className="memo-row__text"
-                      value={item.text}
-                      onChange={(e) =>
-                        setNotes(
-                          notes.map((entry) => (entry.id === item.id ? { ...entry, text: e.target.value } : entry)),
-                        )
-                      }
-                      onBlur={() => saveNotes(notes)}
-                      placeholder="예: 환전은 시내에서, 숙소 체크인 15시"
-                      rows={2}
-                      autoFocus={item.id === focusId}
-                    />
-                    <button
-                      type="button"
-                      className="notes-row__remove"
-                      onClick={() => {
-                        const next = notes.filter((entry) => entry.id !== item.id)
-                        setNotes(next)
-                        saveNotes(next)
-                      }}
-                      aria-label="메모 삭제"
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
+                {notes.map((item) => {
+                  const open = item.id === openNoteId
+                  // 접힌 상태 제목 = 메모 첫 줄
+                  const title = item.text.trim().split('\n')[0]
+                  return (
+                    <li key={item.id} className={`memo-row${open ? ' memo-row--open' : ''}`}>
+                      <div className="memo-row__head">
+                        <button
+                          type="button"
+                          className="memo-row__toggle"
+                          onClick={() => setOpenNoteId(open ? '' : item.id)}
+                          aria-expanded={open}
+                          aria-controls={`memo-${item.id}`}
+                        >
+                          <span className={`memo-row__title${title ? '' : ' memo-row__title--empty'}`}>
+                            {title || '새 메모'}
+                          </span>
+                          <span className="memo-row__chevron" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className="notes-row__remove"
+                          onClick={() => {
+                            const next = notes.filter((entry) => entry.id !== item.id)
+                            setNotes(next)
+                            saveNotes(next)
+                          }}
+                          aria-label="메모 삭제"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      {open && (
+                        <textarea
+                          id={`memo-${item.id}`}
+                          className="memo-row__text"
+                          value={item.text}
+                          onChange={(e) =>
+                            setNotes(
+                              notes.map((entry) => (entry.id === item.id ? { ...entry, text: e.target.value } : entry)),
+                            )
+                          }
+                          onBlur={() => saveNotes(notes)}
+                          placeholder="예: 환전은 시내에서, 숙소 체크인 15시"
+                          rows={2}
+                          autoFocus={item.id === focusId}
+                        />
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </section>

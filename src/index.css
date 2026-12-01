@@ -1473,10 +1473,84 @@ em {
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
+/* 메모 한 개: 아코디언 — [첫 줄 제목 ▾] [×] / 펼치면 아래에 입력칸 */
 .memo-row {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
   border-left: 3px solid var(--foam);
+}
+
+.memo-row__head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.memo-row__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.memo-row__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.memo-row__title--empty {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* 꺾쇠: 접힘 ▾ → 펼침 ▴ */
+.memo-row__chevron {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.2rem 0.2rem;
+  border-right: 2px solid var(--sea);
+  border-bottom: 2px solid var(--sea);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.memo-row--open .memo-row__chevron {
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+  transform: rotate(-135deg);
+}
+
+.memo-row--open {
+  background: #fff;
+}
+
+.memo-row--open .memo-row__text {
+  margin-bottom: 0.3rem;
+  border-top: 1px dashed var(--line);
+  animation: memo-open 0.2s ease;
+}
+
+@keyframes memo-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .check-row:focus-within,
