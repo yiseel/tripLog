@@ -119,10 +119,10 @@ export function TripViewPage({ api, auth }: Props) {
   ]
 
   const facts: { icon: IconName; label: string; value: string }[] = [
-    { icon: 'mapPin', label: '지역', value: trip.region || '-' },
-    { icon: 'users', label: '같이 간 사람', value: trip.companions.trim() || '혼자' },
-    { icon: transport?.icon ?? 'compass', label: '교통수단', value: transport?.label ?? '-' },
-    { icon: 'target', label: '목적', value: trip.purpose?.trim() || '-' },
+    { icon: 'mapPin', label: '여행지', value: trip.region || '-' },
+    { icon: 'users', label: '동행인', value: trip.companions.trim() || '혼자' },
+    { icon: transport?.icon ?? 'compass', label: '교통편', value: transport?.label ?? '-' },
+    { icon: 'target', label: '여행 목적', value: trip.purpose?.trim() || '-' },
   ]
 
   return (

@@ -42,7 +42,7 @@ const TRANSPORTS: { value: Transport; label: string }[] = [
 
 /** 필수값 검사 — 문제가 없으면 '' */
 function validateMeta(meta: TripMeta): string {
-  if (!meta.region.trim()) return '지역은 필수입니다.'
+  if (!meta.region.trim()) return '여행지는 필수입니다.'
   if (!meta.startDate || !meta.endDate) return '시작일과 종료일은 필수입니다.'
   if (meta.endDate < meta.startDate) return '종료일은 시작일 이후여야 합니다.'
   return ''
@@ -275,7 +275,7 @@ export function TripDetailPage({ api, auth }: Props) {
               }}
               onBlur={() => persistMeta()}
             />
-            <small>비워두면 &quot;{autoTitle(region || '지역')}&quot;으로 자동 저장됩니다</small>
+            <small>비워두면 &quot;{autoTitle(region || '여행지')}&quot;으로 자동 저장됩니다</small>
           </label>
 
           <div className="meta-form__field">
@@ -301,7 +301,7 @@ export function TripDetailPage({ api, auth }: Props) {
 
           <label>
             <span>
-              지역 <em>*</em>
+              여행지 <em>*</em>
             </span>
             <input
               value={region}
@@ -341,7 +341,7 @@ export function TripDetailPage({ api, auth }: Props) {
           </div>
 
           <label>
-            <span>같이 간 사람</span>
+            <span>동행인</span>
             <input
               value={companions}
               onChange={(e) => setCompanions(e.target.value)}
@@ -350,8 +350,8 @@ export function TripDetailPage({ api, auth }: Props) {
           </label>
 
           <div className="meta-form__field">
-            <span>교통수단</span>
-            <div className="segmented" role="radiogroup" aria-label="교통수단">
+            <span>교통편</span>
+            <div className="segmented" role="radiogroup" aria-label="교통편">
               {TRANSPORTS.map((option) => (
                 <button
                   key={option.value}
@@ -388,7 +388,7 @@ export function TripDetailPage({ api, auth }: Props) {
           )}
 
           <label>
-            <span>목적</span>
+            <span>여행 목적</span>
             <input
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}

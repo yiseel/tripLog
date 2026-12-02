@@ -57,18 +57,18 @@ export function TripCard({ trip }: Props) {
             </div>
           </div>
 
-          {/* 지역 | 같이 간 사람 한 줄, 목적은 아래 줄 전체 */}
+          {/* 여행지 | 동행인 한 줄, 여행 목적은 아래 줄 전체 */}
           <dl className="trip-card__meta">
             <div>
-              <dt>지역</dt>
+              <dt>여행지</dt>
               <dd title={trip.region || undefined}>{trip.region || '미정'}</dd>
             </div>
             <div>
-              <dt>같이 간 사람</dt>
+              <dt>동행인</dt>
               <dd title={trip.companions.trim() || undefined}>{trip.companions.trim() || '혼자'}</dd>
             </div>
             <div className="trip-card__meta-full">
-              <dt>목적</dt>
+              <dt>여행 목적</dt>
               <dd title={trip.purpose?.trim() || undefined}>{trip.purpose?.trim() || '-'}</dd>
             </div>
           </dl>
