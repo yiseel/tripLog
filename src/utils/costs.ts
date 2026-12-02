@@ -70,7 +70,7 @@ export function bookingGroups(trip: Trip): BookingGroup[] {
     },
     {
       key: 'reservations',
-      label: '기타 예약',
+      label: '기타',
       lines: (trip.reservations ?? []).filter(hasReservation).map((item) => ({
         key: item.id,
         name: item.name || '예약',
