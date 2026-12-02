@@ -22,7 +22,7 @@ export function DateRangeInput({ start, end, onStartChange, onEndChange, onRange
 
   return (
     <div ref={rowRef} className="date-range">
-      <DateInput value={start} onChange={onStartChange} placeholder="시작일" ariaLabel="시작일" required />
+      <DateInput value={start} onChange={onStartChange} ariaLabel="시작일" required />
       <span className="date-range__sep" aria-hidden="true">
         ~
       </span>
@@ -30,7 +30,6 @@ export function DateRangeInput({ start, end, onStartChange, onEndChange, onRange
         value={end}
         min={start}
         onChange={onEndChange}
-        placeholder="종료일"
         ariaLabel="종료일"
         required
       />

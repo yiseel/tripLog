@@ -13,27 +13,21 @@ interface Props {
   onCommit: (tickets: Tickets) => void
 }
 
-interface FieldText {
-  label: string
-  outbound: string
-  inbound: string
-}
-
-const LABELS: Record<TicketTransport, Record<'name' | 'from' | 'to', FieldText>> = {
+const LABELS: Record<TicketTransport, Record<'name' | 'from' | 'to', string>> = {
   plane: {
-    name: { label: '편명', outbound: 'KE701', inbound: 'KE702' },
-    from: { label: '출발 공항', outbound: '인천(ICN)', inbound: '나리타(NRT)' },
-    to: { label: '도착 공항', outbound: '나리타(NRT)', inbound: '인천(ICN)' },
+    name: '편명',
+    from: '출발 공항',
+    to: '도착 공항',
   },
   train: {
-    name: { label: '열차', outbound: 'KTX 101', inbound: 'KTX 110' },
-    from: { label: '출발역', outbound: '서울', inbound: '강릉' },
-    to: { label: '도착역', outbound: '강릉', inbound: '서울' },
+    name: '열차',
+    from: '출발역',
+    to: '도착역',
   },
   bus: {
-    name: { label: '버스', outbound: '금호고속', inbound: '금호고속' },
-    from: { label: '출발 터미널', outbound: '서울고속터미널', inbound: '속초' },
-    to: { label: '도착 터미널', outbound: '속초', inbound: '서울고속터미널' },
+    name: '버스',
+    from: '출발 터미널',
+    to: '도착 터미널',
   },
 }
 
@@ -82,19 +76,17 @@ export function TicketFields({ transport, tickets, onChange, onCommit }: Props) 
         value={segment.price ? Number(segment.price).toLocaleString('ko-KR') : ''}
         onChange={(e) => onChange(withSegment(leg, index, { price: e.target.value.replace(/[^\d]/g, '') }))}
         onBlur={() => onCommit(tickets)}
-        placeholder="예: 59,800"
       />
     </label>
   )
 
   const textField = (leg: Leg, index: number, segment: TicketSegment, key: 'name' | 'from' | 'to') => (
     <label>
-      <span>{labels[key].label}</span>
+      <span>{labels[key]}</span>
       <input
         value={segment[key]}
         onChange={(e) => onChange(withSegment(leg, index, { [key]: e.target.value }))}
         onBlur={() => onCommit(tickets)}
-        placeholder={`예: ${labels[key][leg]}`}
       />
     </label>
   )
@@ -113,7 +105,7 @@ export function TicketFields({ transport, tickets, onChange, onCommit }: Props) 
           onChange(updated)
           onCommit(updated)
         }}
-        placeholder={key === 'departTime' ? '09:00' : '11:20'}
+        placeholder="HH:MM"
       />
     </label>
   )

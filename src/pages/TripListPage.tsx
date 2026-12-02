@@ -129,7 +129,6 @@ export function TripListPage({ api, auth }: Props) {
                 setQuery(e.target.value)
                 setPage(1)
               }}
-              placeholder="여행 제목 검색"
               aria-label="여행 제목 검색"
             />
           </div>

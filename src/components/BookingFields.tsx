@@ -14,7 +14,6 @@ interface Props<T extends BookingItem> {
   /** 두 번째 칸 — 숙소는 address, 기타 예약은 memo */
   detailKey: Exclude<keyof T, 'id' | 'name' | 'cost' | 'links'> & string
   labels: { name: string; detail: string }
-  placeholders: { name: string; detail: string; cost: string }
   items: T[]
   createItem: (id: string) => T
   /** 줄마다 "링크 추가" 버튼과 링크 입력 칸(여러 개)을 둔다 — 기타 예약 */
@@ -28,7 +27,6 @@ export function BookingFields<T extends BookingItem>({
   title,
   detailKey,
   labels,
-  placeholders,
   items,
   createItem,
   withLinks = false,
@@ -85,7 +83,6 @@ export function BookingFields<T extends BookingItem>({
                 value={item.name}
                 onChange={(e) => update(item.id, { name: e.target.value } as Partial<T>)}
                 onBlur={() => onCommit(items)}
-                placeholder={placeholders.name}
               />
             </label>
             <label>
@@ -94,7 +91,6 @@ export function BookingFields<T extends BookingItem>({
                 value={String(item[detailKey] ?? '')}
                 onChange={(e) => update(item.id, { [detailKey]: e.target.value } as Partial<T>)}
                 onBlur={() => onCommit(items)}
-                placeholder={placeholders.detail}
               />
             </label>
             <label>
@@ -107,7 +103,6 @@ export function BookingFields<T extends BookingItem>({
                   update(item.id, { cost: digits ? Number(digits) : undefined } as Partial<T>)
                 }}
                 onBlur={() => onCommit(items)}
-                placeholder={placeholders.cost}
               />
             </label>
             <button
@@ -129,7 +124,6 @@ export function BookingFields<T extends BookingItem>({
                       value={link}
                       onChange={(e) => editLink(item, index, e.target.value)}
                       onBlur={() => onCommit(items)}
-                      placeholder="예: https://www.example.com/booking/1234"
                       aria-label={`링크 ${index + 1}`}
                     />
                     <button

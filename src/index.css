@@ -1700,7 +1700,10 @@ em {
   min-width: 0;
 }
 
+/* 장소명은 한글 약 11자("스미야키 우나후지 후쿠…")까지만 보이고 … 로 줄인다. 좁은 화면에서는 칸 폭이 먼저 기준이 된다 */
 .cost-row__text strong {
+  min-width: 0;
+  max-width: 11em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1718,6 +1721,166 @@ em {
 .cost-row__amount--empty {
   color: var(--ink-soft);
   font-weight: 500;
+}
+
+/* 장소 상세 내역 — 영수증처럼 장소 아래 한 줄씩 "- 내역명 ······ 금액" */
+.cost-receipt {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.3rem;
+  margin: -0.35rem 0 0;
+  /* 오른쪽은 총 금액 버튼(여백 + 연필 아이콘)보다 안쪽에서 끝나게 */
+  padding: 0 2.3rem 0 0.35rem;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.cost-receipt__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.cost-receipt__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 이름과 금액 사이 점선 */
+.cost-receipt__dots {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1px dotted rgba(47, 107, 128, 0.35);
+  transform: translateY(-0.2rem);
+}
+
+.cost-receipt__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 장소 금액 — 누르면 금액 팝업(PlaceCostDialog) */
+.cost-row__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cost-row__edit .icon {
+  color: var(--ink-soft);
+}
+
+.cost-row__edit:hover {
+  border-color: rgba(47, 107, 128, 0.22);
+  background: rgba(163, 204, 218, 0.16);
+}
+
+.cost-row__edit--empty {
+  border: 1px dashed rgba(47, 107, 128, 0.3);
+  color: var(--sea);
+  font-size: 0.78rem;
+}
+
+.cost-row__edit--empty .icon {
+  color: inherit;
+}
+
+/* 장소 금액 팝업: 총 금액 + 상세 내역(내역명 | 금액 | 삭제) */
+.cost-dialog {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  gap: 1rem;
+}
+
+.cost-dialog .modal__eyebrow {
+  margin: 0 0 0.2rem;
+}
+
+/* 장소명과 총 금액 칸 사이를 띄운다 */
+.cost-dialog__head {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 빈 내역 안내는 한 줄로 */
+.cost-dialog .booking__empty {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cost-dialog__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cost-dialog__field,
+.cost-dialog__items {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cost-dialog__field > span,
+.cost-dialog__items-head > span {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cost-dialog input {
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+}
+
+/* 상세 내역이 있으면 총 금액은 합계 표시용 */
+.cost-dialog input[readonly] {
+  background: rgba(245, 210, 210, 0.28);
+  color: #8a4545;
+  font-weight: 700;
+}
+
+.cost-dialog__hint {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.cost-dialog__items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cost-dialog__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cost-dialog__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 /* 일자 합계 — 절취선 아래 */
@@ -2180,6 +2343,7 @@ em {
 .modal__form input,
 .modal__form textarea,
 .modal__form select,
+.cost-dialog input,
 .map-picker__search input,
 .login-form input {
   width: 100%;
@@ -2195,6 +2359,7 @@ em {
 .modal__form input:focus,
 .modal__form textarea:focus,
 .modal__form select:focus,
+.cost-dialog input:focus,
 .map-picker__search input:focus,
 .login-form input:focus {
   border-color: rgba(47, 107, 128, 0.45);
@@ -2458,12 +2623,21 @@ em {
   border: 0;
 }
 
+/* float 로 legend 를 일반 grid 칸처럼 만들어 아래 입력칸과 gap 이 생기게 한다 */
 .ticket-leg legend {
+  float: left;
+  width: 100%;
   padding: 0;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.3rem;
   color: var(--sea-deep);
   font-size: 0.86rem;
   font-weight: 700;
+}
+
+/* 가는 편 | 오는 편 사이 구분선 (좁은 화면에서는 위아래 가로선) */
+.ticket-leg + .ticket-leg {
+  padding-left: 0.9rem;
+  border-left: 1px dashed rgba(47, 107, 128, 0.28);
 }
 
 .ticket-seg {
@@ -2639,13 +2813,7 @@ em {
   background: #fff;
 }
 
-/* Modal: time & cost */
-.modal__row {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 0.9rem;
-}
-
+/* Modal: 시간대 · 비용 팝업 금액 칸 */
 .time-range,
 .cost-input {
   display: flex;
@@ -3342,9 +3510,15 @@ em {
 
   .meta-form__tickets,
   .trip-view__passes,
-  .notes-board,
-  .modal__row {
+  .notes-board {
     grid-template-columns: 1fr;
+  }
+
+  .ticket-leg + .ticket-leg {
+    padding-top: 0.9rem;
+    padding-left: 0;
+    border-top: 1px dashed rgba(47, 107, 128, 0.28);
+    border-left: 0;
   }
 
   /* 정보 화면: 좁은 화면 */

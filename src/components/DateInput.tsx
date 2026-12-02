@@ -6,7 +6,6 @@ interface Props {
   /** 이 날짜보다 앞은 입력할 수 없다 (종료일 ← 시작일) */
   min?: string
   onChange: (value: string) => void
-  placeholder?: string
   ariaLabel?: string
   required?: boolean
 }
@@ -33,7 +32,7 @@ function normalizeDate(value: string): string | null {
 }
 
 /** 직접 입력하는 날짜 칸. 달력은 DateRangeInput 이 하나만 띄운다 */
-export function DateInput({ value, min, onChange, placeholder = 'YYYY-MM-DD', ariaLabel, required }: Props) {
+export function DateInput({ value, min, onChange, ariaLabel, required }: Props) {
   const [draft, setDraft] = useState(value)
   const [syncedValue, setSyncedValue] = useState(value)
   const [error, setError] = useState('')
@@ -74,7 +73,7 @@ export function DateInput({ value, min, onChange, placeholder = 'YYYY-MM-DD', ar
             commit()
           }
         }}
-        placeholder={placeholder}
+        placeholder="YYYY-MM-DD"
         aria-label={ariaLabel}
         aria-invalid={Boolean(error) || undefined}
         required={required}

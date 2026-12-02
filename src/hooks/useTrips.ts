@@ -54,7 +54,6 @@ function placeFromDraft(draft: PlaceDraft, id: string): Place {
     lng: draft.lng,
     startTime: draft.startTime || undefined,
     endTime: draft.endTime || undefined,
-    cost: draft.cost,
     area: draft.area?.trim() || undefined,
     category: draft.category?.trim() || undefined,
   }
@@ -262,6 +261,9 @@ export function useTrips(userId?: string | null) {
                       ...placeFromDraft(draft, place.id),
                       lat: draft.lat ?? place.lat,
                       lng: draft.lng ?? place.lng,
+                      // 비용은 장소 모달이 아니라 비용 화면에서 고친다
+                      cost: place.cost,
+                      costItems: place.costItems,
                     }
                   : place,
               )
@@ -293,6 +295,24 @@ export function useTrips(userId?: string | null) {
     [mutateTrip],
   )
 
+  /** 비용 화면에서 장소 한 곳의 총 금액·상세 내역을 바꾼다 */
+  const updatePlaceCost = useCallback(
+    (tripId: string, dayIndex: number, placeId: string, cost: Pick<Place, 'cost' | 'costItems'>) => {
+      return mutateTrip(tripId, (trip) => ({
+        ...trip,
+        days: trip.days.map((day, index) =>
+          index === dayIndex
+            ? day.map((place) =>
+                place.id === placeId ? { ...place, cost: cost.cost, costItems: cost.costItems } : place,
+              )
+            : day,
+        ),
+        updatedAt: new Date().toISOString(),
+      }))
+    },
+    [mutateTrip],
+  )
+
   return {
     trips,
     loading,
@@ -305,6 +325,7 @@ export function useTrips(userId?: string | null) {
     deleteTrip: removeTrip,
     addPlace,
     updatePlace,
+    updatePlaceCost,
     removePlace,
     reorderPlaces,
   }

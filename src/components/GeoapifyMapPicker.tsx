@@ -145,7 +145,6 @@ export function GeoapifyMapPicker({ onSelect, initial, region }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="장소 검색 (예: 도쿄 타워, Eiffel Tower)"
           aria-label="장소 검색"
         />
         <button type="submit" disabled={searching}>

@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid'
 import type {
   ChecklistItem,
+  CostItem,
   Lodging,
   NoteItem,
   Place,
@@ -60,6 +61,8 @@ interface PlaceRow {
   area?: string | null
   /** 장소 분류 — places.category 칸이 없는 DB에서도 저장되도록 값이 있을 때만 보낸다 */
   category?: string | null
+  /** 비용 상세 내역 (jsonb). 비우면 null을 보내 이전 내역이 upsert에 남지 않게 한다 */
+  cost_items: CostItem[] | null
 }
 
 function fail(error: { message: string } | null): void {
@@ -98,6 +101,15 @@ function asNotes(value: unknown): NoteItem[] | undefined {
 
 function asCost(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+function asCostItems(value: unknown): CostItem[] | undefined {
+  if (!Array.isArray(value) || value.length === 0) return undefined
+  return value.map((item: Record<string, unknown>) => ({
+    id: String(item?.id ?? uuid()),
+    name: asText(item?.name),
+    amount: asCost(item?.amount),
+  }))
 }
 
 function asText(value: unknown): string {
@@ -170,6 +182,7 @@ function toPlaceRows(trip: Trip): PlaceRow[] {
       cost: place.cost == null ? null : Math.round(place.cost),
       ...(place.area ? { area: place.area } : {}),
       ...(place.category ? { category: place.category } : {}),
+      cost_items: place.costItems?.length ? place.costItems : null,
     })),
   )
 }
@@ -187,6 +200,7 @@ function toPlace(row: PlaceRow): Place {
     cost: row.cost ?? undefined,
     area: row.area || undefined,
     category: row.category || undefined,
+    costItems: asCostItems(row.cost_items),
   }
 }
 

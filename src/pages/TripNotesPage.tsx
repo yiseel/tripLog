@@ -172,7 +172,6 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
                           addChecklistItem(item.id)
                         }
                       }}
-                      placeholder="예: 여권, 충전기, 우산"
                       autoFocus={item.id === focusId}
                     />
                     <button
@@ -242,7 +241,6 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
                               )
                             }
                             onBlur={() => saveNotes(notes)}
-                            placeholder="예: 환전은 시내에서, 숙소 체크인 15시"
                             rows={2}
                             autoFocus={item.id === focusId}
                           />

@@ -9,11 +9,22 @@ export interface Place {
   startTime?: string
   /** HH:MM */
   endTime?: string
+  /** 장소 비용(원). 상세 내역에 금액이 있으면 그 합계, 없으면 직접 입력한 총 금액 */
   cost?: number
+  /** 비용 상세 내역 (비용 화면에서 입력). 나중에 추가된 필드라 optional */
+  costItems?: CostItem[]
   /** 짧은 지역 표시 "파리 프랑스" — 해외 지도(Geoapify)에서 고를 때만 저장. 없으면 주소에서 계산 */
   area?: string
   /** 장소 분류 "점심", "소품샵", "호텔" 등 자유 텍스트. 나중에 추가된 필드라 optional */
   category?: string
+}
+
+/** 장소 비용 상세 내역 한 줄 */
+export interface CostItem {
+  id: string
+  name: string
+  /** 원 */
+  amount?: number
 }
 
 export type TripType = 'domestic' | 'overseas'
@@ -124,7 +135,6 @@ export interface PlaceDraft {
   lng?: number
   startTime?: string
   endTime?: string
-  cost?: number
   area?: string
   category?: string
 }

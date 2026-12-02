@@ -34,7 +34,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
   const [lng, setLng] = useState<number | undefined>()
   const [startTime, setStartTime] = useState('')
   const [endTime, setEndTime] = useState('')
-  const [cost, setCost] = useState('')
   const [area, setArea] = useState<string | undefined>()
   /** 종류: 대분류(색 구분용, 저장 안 함) / 세부 셀렉트 값(목록 값 또는 CUSTOM) / 직접입력 글자 */
   const [catGroup, setCatGroup] = useState<CategoryGroup | ''>('')
@@ -51,7 +50,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
     setLng(initial?.lng)
     setStartTime(initial?.startTime ?? '')
     setEndTime(initial?.endTime ?? '')
-    setCost(initial?.cost !== undefined ? String(initial.cost) : '')
     setArea(initial?.area)
     const savedCategory = initial?.category ?? ''
     const savedGroup = categoryGroup(savedCategory)
@@ -111,7 +109,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
       lng,
       startTime: start,
       endTime: end,
-      cost: cost ? Number(cost) : undefined,
       area,
       category: category || undefined,
     })
@@ -159,7 +156,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="예: 속초 중앙시장"
               required
               autoFocus
             />
@@ -207,7 +203,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
               <input
                 value={catCustom}
                 onChange={(e) => setCatCustom(e.target.value)}
-                placeholder="예: 브런치, 시장, 게스트하우스"
                 maxLength={20}
                 aria-label="종류 직접입력"
               />
@@ -222,51 +217,35 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
                 // 주소를 직접 고치면 지도에서 받은 도시·국가와 맞지 않을 수 있어 주소에서 다시 계산하게 둔다
                 setArea(undefined)
               }}
-              placeholder="선택 입력"
             />
           </label>
-          <div className="modal__row">
-            <label>
-              <span>시간대</span>
-              <div className="time-range">
-                <input
-                  inputMode="numeric"
-                  value={startTime}
-                  onChange={(e) => setStartTime(typingTime(e.target.value))}
-                  onBlur={() => setStartTime(normalizeTime(startTime) ?? startTime)}
-                  placeholder="11:20"
-                  aria-label="시작 시간"
-                />
-                <span aria-hidden="true">~</span>
-                <input
-                  inputMode="numeric"
-                  value={endTime}
-                  onChange={(e) => setEndTime(typingTime(e.target.value))}
-                  onBlur={() => setEndTime(normalizeTime(endTime) ?? endTime)}
-                  placeholder="14:20"
-                  aria-label="종료 시간"
-                />
-              </div>
-            </label>
-            <label>
-              <span>비용</span>
-              <div className="cost-input">
-                <input
-                  inputMode="numeric"
-                  value={cost ? Number(cost).toLocaleString('ko-KR') : ''}
-                  onChange={(e) => setCost(e.target.value.replace(/[^\d]/g, ''))}
-                  placeholder="선택 입력"
-                />
-                <span aria-hidden="true">원</span>
-              </div>
-            </label>
-          </div>
+          <label>
+            <span>시간대</span>
+            <div className="time-range">
+              <input
+                inputMode="numeric"
+                value={startTime}
+                onChange={(e) => setStartTime(typingTime(e.target.value))}
+                onBlur={() => setStartTime(normalizeTime(startTime) ?? startTime)}
+                placeholder="HH:MM"
+                aria-label="시작 시간"
+              />
+              <span aria-hidden="true">~</span>
+              <input
+                inputMode="numeric"
+                value={endTime}
+                onChange={(e) => setEndTime(typingTime(e.target.value))}
+                onBlur={() => setEndTime(normalizeTime(endTime) ?? endTime)}
+                placeholder="HH:MM"
+                aria-label="종료 시간"
+              />
+            </div>
+          </label>
           <label>
             <span>간략 메모</span>
             <textarea
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              placeholder="예: 닭강정 포장, 주차장 혼잡"
               rows={3}
             />
           </label>

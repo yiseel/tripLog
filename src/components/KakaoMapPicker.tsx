@@ -146,7 +146,6 @@ export function KakaoMapPicker({ onSelect }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="장소 검색 (예: 속초 중앙시장)"
           aria-label="장소 검색"
         />
         <button type="submit" disabled={searching || status !== 'ready'}>

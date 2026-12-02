@@ -274,7 +274,6 @@ export function TripDetailPage({ api, auth }: Props) {
                 setTitleTouched(true)
               }}
               onBlur={() => persistMeta()}
-              placeholder={autoTitle(region)}
             />
             <small>비워두면 &quot;{autoTitle(region || '지역')}&quot;으로 자동 저장됩니다</small>
           </label>
@@ -312,7 +311,6 @@ export function TripDetailPage({ api, auth }: Props) {
                 if (!titleTouched) setTitle(autoTitle(value))
               }}
               onBlur={() => persistMeta()}
-              placeholder="예: 강원도"
               required
             />
           </label>
@@ -348,7 +346,6 @@ export function TripDetailPage({ api, auth }: Props) {
               value={companions}
               onChange={(e) => setCompanions(e.target.value)}
               onBlur={() => persistMeta()}
-              placeholder="예: 가족 / 친구들 / 혼자"
             />
           </label>
 
@@ -396,7 +393,6 @@ export function TripDetailPage({ api, auth }: Props) {
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
               onBlur={() => persistMeta()}
-              placeholder="예: 가족 여행 / 휴식 / 맛집 탐방 / 출장"
             />
           </label>
 
@@ -404,7 +400,6 @@ export function TripDetailPage({ api, auth }: Props) {
             title="숙소"
             detailKey="address"
             labels={{ name: '숙소명', detail: '주소' }}
-            placeholders={{ name: '예: 강릉 씨마크 호텔', detail: '예: 강원 강릉시 해안로 406', cost: '예: 240,000' }}
             items={lodgings}
             createItem={(itemId) => ({ id: itemId, name: '', address: '' })}
             onChange={setLodgings}
@@ -415,7 +410,6 @@ export function TripDetailPage({ api, auth }: Props) {
             title="기타 예약"
             detailKey="memo"
             labels={{ name: '예약명', detail: '메모' }}
-            placeholders={{ name: '예: 아르떼뮤지엄 입장권', detail: '예: 성인 2매, 현장 발권', cost: '예: 34,000' }}
             items={reservations}
             createItem={(itemId) => ({ id: itemId, name: '', memo: '' })}
             withLinks

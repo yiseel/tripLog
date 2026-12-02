@@ -73,7 +73,7 @@ export function LoginPage({ auth }: Props) {
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={mode === 'signUp' ? '영문 소문자·숫자·밑줄 4~20자' : '아이디'}
+              placeholder={mode === 'signUp' ? '영문 소문자·숫자·밑줄 4~20자' : undefined}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
