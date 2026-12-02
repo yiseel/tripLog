@@ -17,6 +17,8 @@ export interface Place {
   area?: string
   /** 장소 분류 "점심", "소품샵", "호텔" 등 자유 텍스트. 나중에 추가된 필드라 optional */
   category?: string
+  /** 종류 대분류 — 직접입력 값도 고른 대분류(색)를 유지하려고 저장. 없으면 세부값으로 계산 */
+  categoryGroup?: CategoryGroup
 }
 
 /** 장소 비용 상세 내역 한 줄 */
@@ -26,6 +28,9 @@ export interface CostItem {
   /** 원 */
   amount?: number
 }
+
+/** 장소 종류 대분류: 식사 / 관광 / 숙소 / 기타 */
+export type CategoryGroup = 'meal' | 'tour' | 'stay' | 'etc'
 
 export type TripType = 'domestic' | 'overseas'
 
@@ -137,4 +142,5 @@ export interface PlaceDraft {
   endTime?: string
   area?: string
   category?: string
+  categoryGroup?: CategoryGroup
 }

@@ -23,7 +23,7 @@ export function PlaceItemBody({ place }: { place: Place }) {
     <div className="place-item__body" title={fullText}>
       <div className="place-item__line">
         {place.category && (
-          <span className={`place-tag place-tag--${categoryGroup(place.category)}`}>{place.category}</span>
+          <span className={`place-tag place-tag--${categoryGroup(place.category, place.categoryGroup)}`}>{place.category}</span>
         )}
         <h4>{place.name}</h4>
         {area && <span className="place-item__area">{area}</span>}

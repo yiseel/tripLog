@@ -1,4 +1,6 @@
 :root {
+  /* 한 줄 입력칸·셀렉트·선택 버튼(여행 구분·교통수단)·기간 칸의 공통 높이 */
+  --field-height: 2.45rem;
   --ink: #2b3a3f;
   --ink-soft: #5a6a70;
   --sea: #2f6b80;
@@ -48,9 +50,17 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
   color: inherit;
+}
+
+/* 입력칸 글자는 본문(15px)보다 한 단계 작게 14px (모바일도 같음 — iOS 입력 시 확대는 index.html viewport maximum-scale=1 로 막음) */
+input,
+textarea,
+select {
+  font-size: 0.875rem;
 }
 
 textarea {
@@ -105,9 +115,14 @@ em {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  /* 입력칸과 같은 높이·글자 크기 (예전 padding 0.7rem 1.2rem, 15px) */
+  height: var(--field-height);
   border: 1px solid transparent;
-  border-radius: 16px;
-  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  padding: 0 1.1rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
   background: var(--sea);
   color: #fff;
   cursor: pointer;
@@ -145,12 +160,13 @@ em {
 }
 
 .btn--small {
-  padding: 0.45rem 0.9rem;
-  font-size: 0.84rem;
+  height: 2.1rem;
+  padding: 0 0.85rem;
+  font-size: 0.8rem;
 }
 
 .btn--lg {
-  padding: 0.95rem 1.5rem;
+  padding: 0 1.5rem;
   font-size: 0.98rem;
 }
 
@@ -223,9 +239,11 @@ em {
   place-items: center;
 }
 
+/* 장소 팝업 닫기 — 배경 없이 × 만. 누르는 영역은 44px */
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -233,8 +251,9 @@ em {
   color: var(--ink-soft);
 }
 
+/* 원 배경 없이 × 색만 진하게 */
 .icon-btn:hover {
-  background: rgba(47, 107, 128, 0.08);
+  color: var(--sea-deep);
 }
 
 /* Hero / List */
@@ -346,13 +365,14 @@ em {
 .trip-search__year,
 .trip-search__query {
   width: 100%;
-  height: 2.75rem;
+  height: var(--field-height);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 0 0.9rem;
   background: rgba(255, 255, 255, 0.85);
   color: var(--ink);
   font: inherit;
+  font-size: 0.875rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -849,7 +869,7 @@ em {
 
 /* 버튼이 있든 없든(준비물·메모 화면 등) 상단 바 높이가 같도록 버튼 높이를 고정하고, 같은 높이를 최소 높이로 둔다 */
 .detail-top__actions {
-  --top-btn-height: 2.6rem;
+  --top-btn-height: var(--field-height);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1373,6 +1393,8 @@ em {
 }
 
 .trip-view__toggle .segmented__item {
+  /* 정보 화면 보기 전환은 입력칸 높이가 아니라 작은 버튼 */
+  height: auto;
   /* 글자를 버튼 정중앙에 — 줄 높이를 1로 맞추고 flex 로 가운데 정렬 */
   display: inline-flex;
   align-items: center;
@@ -1392,6 +1414,7 @@ em {
 }
 
 .notes-tabs .segmented__item {
+  height: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1774,8 +1797,7 @@ em {
   display: grid;
   gap: 0.3rem;
   margin: -0.35rem 0 0;
-  /* 오른쪽은 총 비용 버튼(여백 + 연필 아이콘)보다 안쪽에서 끝나게 */
-  padding: 0 2.3rem 0 0.35rem;
+  padding: 0 0.35rem;
   list-style: none;
   color: var(--ink-soft);
   font-size: 0.78rem;
@@ -1864,13 +1886,6 @@ em {
   border-bottom: 1px solid var(--line);
 }
 
-/* 빈 내역 안내는 한 줄로 */
-.cost-dialog .booking__empty {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .cost-dialog__title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1883,6 +1898,25 @@ em {
   gap: 0.45rem;
 }
 
+/* 상세 내역 — 총 비용과 구분되는 옅은 하늘색 박스 */
+.cost-dialog__items {
+  padding: 0.75rem 0.8rem 0.85rem;
+  border: 1px solid rgba(47, 107, 128, 0.18);
+  border-radius: 12px;
+  background: rgba(163, 204, 218, 0.14);
+}
+
+/* [비용 삭제]는 왼쪽 끝, [취소] [저장]은 오른쪽 */
+.cost-dialog__delete {
+  margin-right: auto;
+}
+
+.cost-dialog__guide {
+  margin: -0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+}
+
 .cost-dialog__field > span,
 .cost-dialog__items-head > span {
   color: var(--ink-soft);
@@ -1892,7 +1926,7 @@ em {
 
 .cost-dialog input {
   min-width: 0;
-  padding: 0.6rem 0.7rem;
+  padding: 0.5rem 0.65rem;
 }
 
 /* 상세 내역이 있으면 총 비용은 합계 표시용 */
@@ -1902,22 +1936,19 @@ em {
   font-weight: 700;
 }
 
-.cost-dialog__hint {
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-}
-
 .cost-dialog__items-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+/* 안내 문구와 내역 입력 줄 사이 구분선 (내역이 있을 때만 목록이 나온다) */
 .cost-dialog__list {
   display: grid;
   gap: 0.45rem;
-  margin: 0;
-  padding: 0;
+  margin: 0.2rem 0 0;
+  padding: 0.65rem 0 0;
+  border-top: 1px solid rgba(47, 107, 128, 0.18);
   list-style: none;
 }
 
@@ -2393,11 +2424,23 @@ em {
 .login-form input {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0.75rem 0.5rem;
+  border-radius: 10px;
+  /* 글자 14px 에 맞춘 높이 (예전 0.75rem 0.5rem) */
+  padding: 0.55rem 0.7rem;
   background: rgba(255, 255, 255, 0.9);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 한 줄 입력칸·셀렉트는 높이를 고정해 선택 버튼(.segmented__item)과 맞춘다 (textarea 제외) */
+.meta-form input,
+.modal__form input,
+.modal__form select,
+.cost-dialog input,
+.map-picker__search input,
+.login-form input {
+  height: var(--field-height);
+  padding-block: 0;
 }
 
 .meta-form input:focus,
@@ -2413,7 +2456,8 @@ em {
 
 /* 기간: [시작일] ~ [종료일] [달력] (DateRangeInput) */
 .date-range {
-  --date-row-height: 2.95rem;
+  /* 입력칸·~·달력 버튼 높이를 하나로 맞춘다 */
+  --date-row-height: var(--field-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
   align-items: start;
@@ -2433,7 +2477,7 @@ em {
   width: var(--date-row-height);
   height: var(--date-row-height);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.9);
   color: var(--sea);
   cursor: pointer;
@@ -2449,6 +2493,11 @@ em {
 .date-input {
   display: grid;
   gap: 0.3rem;
+}
+
+.date-range input {
+  height: var(--date-row-height);
+  padding-block: 0;
 }
 
 .date-input--invalid input {
@@ -2628,9 +2677,16 @@ em {
 .segmented__item {
   flex: 1 1 0;
   min-width: 72px;
+  /* 입력칸과 같은 높이 (예전 padding 0.65rem 로 더 컸음) */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--field-height);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  padding: 0 0.8rem;
+  font-size: 0.875rem;
+  line-height: 1;
   background: rgba(255, 255, 255, 0.9);
   color: var(--ink-soft);
   cursor: pointer;
@@ -2720,7 +2776,7 @@ em {
 }
 
 .meta-form .ticket-seg__grid input {
-  padding: 0.6rem 0.75rem;
+  padding: 0.5rem 0.65rem;
 }
 
 .ticket-leg__add {
@@ -2820,7 +2876,7 @@ em {
 }
 
 .meta-form .booking__row input {
-  padding: 0.6rem 0.75rem;
+  padding: 0.5rem 0.65rem;
 }
 
 .booking__remove {
@@ -3187,12 +3243,19 @@ em {
   animation: modal-in 0.28s ease both;
 }
 
+/* 팝업 안을 스크롤해도 제목·닫기는 위에 고정. 지도(Leaflet 패널 z-index 최대 1000) 위로 오도록 z-index 를 높인다 */
 .modal__header {
+  position: sticky;
+  top: 0;
+  z-index: 1001;
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: center;
   gap: 1rem;
   padding: 1.25rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.75rem;
+  background: #fff;
 }
 
 .modal__eyebrow {
@@ -3211,6 +3274,16 @@ em {
   display: grid;
   gap: 0.9rem;
   padding: 1rem 1.25rem 1.35rem;
+}
+
+/* 장소 팝업: 검색 안 되면 직접 입력하라는 안내 (폼 맨 위) */
+.modal__guide {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(163, 204, 218, 0.16);
+  color: var(--sea-deep);
+  font-size: 0.76rem;
 }
 
 .modal__actions {
@@ -3471,7 +3544,6 @@ em {
 
   .detail-top__actions .btn {
     padding: 0 0.85rem;
-    border-radius: 12px;
     font-size: 0.82rem;
   }
 }
@@ -3493,13 +3565,6 @@ em {
   .detail-top__actions .btn {
     padding: 0 0.7rem;
     font-size: 0.78rem;
-  }
-
-  /* iOS 사파리는 16px 미만 입력칸에 포커스하면 화면을 확대한다 */
-  input,
-  textarea,
-  select {
-    font-size: 16px;
   }
 
   .trip-view__bookings {

@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { v4 as uuid } from 'uuid'
 import type { CostItem, Place } from '../types/trip'
+import { useDialog } from '../hooks/useDialog'
 import { Icon } from './Icon'
 
 interface Props {
@@ -28,6 +29,9 @@ const withCommas = (value: string) => (value ? Number(value).toLocaleString('ko-
  */
 export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
   const titleId = useId()
+  const dialog = useDialog()
+  /** 이미 저장된 비용이 있을 때만 [비용 삭제] */
+  const hasSaved = place.cost !== undefined || (place.costItems?.length ?? 0) > 0
   const [rows, setRows] = useState<Row[]>(() =>
     (place.costItems ?? []).map((item) => ({
       id: item.id,
@@ -36,11 +40,10 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
     })),
   )
   const [total, setTotal] = useState(() =>
-    !place.costItems?.some((item) => item.amount !== undefined) && place.cost !== undefined
-      ? String(place.cost)
-      : '',
+    !place.costItems?.some((item) => item.amount !== undefined) && place.cost !== undefined ? String(place.cost) : '',
   )
   const [focusId, setFocusId] = useState<string | null>(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,6 +68,16 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
+    // 금액은 적었는데 내역명이 빈 줄이 있으면 저장하지 않는다
+    if (rows.some((row) => row.amount !== '' && !row.name.trim())) {
+      setError('상세 내역의 내역명을 입력해 주세요.')
+      return
+    }
+    // 총 비용(내역 합계 또는 직접 입력)이 비어 있으면 저장하지 않는다
+    if (!itemized && !total) {
+      setError('총 비용을 입력해 주세요.')
+      return
+    }
     // 이름도 금액도 없는 줄은 저장하지 않는다
     const items: CostItem[] = rows
       .filter((row) => row.name.trim() || row.amount !== '')
@@ -74,7 +87,7 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
         ...(row.amount !== '' ? { amount: Number(row.amount) } : {}),
       }))
     onSave({
-      cost: itemized ? itemSum : total ? Number(total) : undefined,
+      cost: itemized ? itemSum : Number(total),
       costItems: items.length > 0 ? items : undefined,
     })
     onClose()
@@ -104,29 +117,34 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
             <input
               inputMode="numeric"
               value={itemized ? withCommas(String(itemSum)) : withCommas(total)}
-              onChange={(e) => setTotal(digits(e.target.value))}
+              onChange={(e) => {
+                setTotal(digits(e.target.value))
+                setError('')
+              }}
               readOnly={itemized}
               autoFocus={rows.length === 0}
             />
             <span aria-hidden="true">원</span>
           </div>
-          {itemized && <small className="cost-dialog__hint">상세 내역 합계로 자동 계산됩니다</small>}
         </label>
 
-        <div className="cost-dialog__items">
+        {/* 상세 내역은 총 비용과 구분되는 박스. 안내 문구는 내역이 있어도 계속 보인다 */}
+        <section className="cost-dialog__items" aria-label="상세 내역">
           <div className="cost-dialog__items-head">
             <span>상세 내역</span>
             <button type="button" className="booking__add" onClick={addRow} aria-label="상세 내역 추가" />
           </div>
-          {rows.length === 0 ? (
-            <p className="booking__empty">상세 내역을 추가하면 금액이 자동 합산됩니다.</p>
-          ) : (
+          <p className="cost-dialog__guide">상세 내역을 추가하면 금액이 자동 합산됩니다.</p>
+          {rows.length > 0 && (
             <ul className="cost-dialog__list">
               {rows.map((row) => (
                 <li key={row.id} className="cost-dialog__row">
                   <input
                     value={row.name}
-                    onChange={(e) => updateRow(row.id, { name: e.target.value })}
+                    onChange={(e) => {
+                      updateRow(row.id, { name: e.target.value })
+                      setError('')
+                    }}
                     aria-label="내역명"
                     autoFocus={row.id === focusId}
                   />
@@ -134,7 +152,12 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
                     <input
                       inputMode="numeric"
                       value={withCommas(row.amount)}
-                      onChange={(e) => updateRow(row.id, { amount: digits(e.target.value) })}
+                      onChange={(e) => {
+                        const amount = digits(e.target.value)
+                        updateRow(row.id, { amount })
+                        // 내역 금액을 쓰는 순간 직접 입력했던 총 비용은 버린다 — 내역을 다 지우면 총 비용은 빈칸
+                        if (amount) setTotal('')
+                      }}
                       aria-label="금액"
                     />
                     <span aria-hidden="true">원</span>
@@ -151,9 +174,35 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
               ))}
             </ul>
           )}
-        </div>
+        </section>
+
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="dialog__actions">
+          {/* 저장은 값이 있을 때만 되므로, 비용을 비우려면 여기서 지운다 */}
+          {hasSaved && (
+            <button
+              type="button"
+              className="btn btn--danger cost-dialog__delete"
+              onClick={async () => {
+                const confirmed = await dialog.confirm({
+                  title: '비용 삭제',
+                  message: '이 장소의 비용과 상세 내역을 삭제할까요?',
+                  confirmText: '삭제',
+                  danger: true,
+                })
+                if (!confirmed) return
+                onSave({ cost: undefined, costItems: undefined })
+                onClose()
+              }}
+            >
+              비용 삭제
+            </button>
+          )}
           <button type="button" className="btn btn--ghost" onClick={onClose}>
             취소
           </button>
@@ -166,4 +215,3 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
     document.body,
   )
 }
-

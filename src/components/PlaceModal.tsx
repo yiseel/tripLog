@@ -52,8 +52,9 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
     setEndTime(initial?.endTime ?? '')
     setArea(initial?.area)
     const savedCategory = initial?.category ?? ''
-    const savedGroup = categoryGroup(savedCategory)
-    const listed = CATEGORY_GROUPS.some((group) => group.options.includes(savedCategory))
+    const savedGroup = categoryGroup(savedCategory, initial?.categoryGroup)
+    // 고른 대분류의 목록에 있는 값만 셀렉트로, 아니면 직접입력 칸에
+    const listed = CATEGORY_GROUPS.find((group) => group.key === savedGroup)?.options.includes(savedCategory) ?? false
     setCatGroup(savedGroup ?? '')
     setCatDetail(savedGroup ? (listed ? savedCategory : CUSTOM) : '')
     setCatCustom(listed ? '' : savedCategory)
@@ -111,6 +112,7 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
       endTime: end,
       area,
       category: category || undefined,
+      categoryGroup: category && catGroup ? catGroup : undefined,
     })
     onClose()
   }
@@ -130,7 +132,7 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
             <h2 id={titleId}>{initial ? '장소 수정' : '장소 추가'}</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
-            <Icon name="x" size={18} />
+            <Icon name="x" size={24} />
           </button>
         </header>
 
@@ -149,6 +151,8 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
         )}
 
         <form className="modal__form" onSubmit={handleSubmit}>
+          {/* 검색으로 못 찾는 곳도 있어 직접 입력할 수 있다는 안내 */}
+          <p className="modal__guide">검색되지 않는 장소는 아래에 장소명과 장소 주소를 직접 입력해 주세요.</p>
           <label>
             <span>
               장소명(상호명) <em>*</em>
@@ -158,6 +162,17 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
               onChange={(e) => setName(e.target.value)}
               required
               autoFocus
+            />
+          </label>
+          <label>
+            <span>장소 주소</span>
+            <input
+              value={address}
+              onChange={(e) => {
+                setAddress(e.target.value)
+                // 주소를 직접 고치면 지도에서 받은 도시·국가와 맞지 않을 수 있어 주소에서 다시 계산하게 둔다
+                setArea(undefined)
+              }}
             />
           </label>
           <div className="modal__field">
@@ -171,6 +186,8 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
                   // 세부 목록이 없는 대분류만 바로 직접입력
                   const options = CATEGORY_GROUPS.find((group) => group.key === next)?.options ?? []
                   setCatDetail(next && options.length === 0 ? CUSTOM : '')
+                  // 대분류를 바꾸면 직접입력 글자도 비운다
+                  setCatCustom('')
                 }}
                 aria-label="종류 대분류"
               >
@@ -184,7 +201,11 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
               {catGroup && (
                 <select
                   value={catDetail}
-                  onChange={(e) => setCatDetail(e.target.value)}
+                  onChange={(e) => {
+                    setCatDetail(e.target.value)
+                    // 직접입력에서 다른 값으로 옮기면 쓰던 글자는 버린다 — 다시 직접입력을 골라도 빈칸
+                    setCatCustom('')
+                  }}
                   aria-label="세부 종류"
                 >
                   <option value="" disabled>
@@ -208,17 +229,6 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
               />
             )}
           </div>
-          <label>
-            <span>장소 주소</span>
-            <input
-              value={address}
-              onChange={(e) => {
-                setAddress(e.target.value)
-                // 주소를 직접 고치면 지도에서 받은 도시·국가와 맞지 않을 수 있어 주소에서 다시 계산하게 둔다
-                setArea(undefined)
-              }}
-            />
-          </label>
           <label>
             <span>시간대</span>
             <div className="time-range">

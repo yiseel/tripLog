@@ -58,7 +58,7 @@ export function TimelineView({ startDate, days }: Props) {
                     <div className="timeline-view__content" title={place.address || undefined}>
                       <div className="timeline-view__title">
                         {place.category && (
-          <span className={`place-tag place-tag--${categoryGroup(place.category)}`}>{place.category}</span>
+          <span className={`place-tag place-tag--${categoryGroup(place.category, place.categoryGroup)}`}>{place.category}</span>
         )}
                         <strong>{place.name}</strong>
                         {area && <small>{area}</small>}

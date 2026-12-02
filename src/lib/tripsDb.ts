@@ -10,6 +10,7 @@ import type {
   Trip,
   TripType,
 } from '../types/trip'
+import { isCategoryGroup } from '../utils/category'
 import { dayCount } from '../utils/dates'
 import { parseTicketLeg, serializeTicketLeg } from '../utils/tickets'
 import { getSupabase } from './supabase'
@@ -61,6 +62,8 @@ interface PlaceRow {
   area?: string | null
   /** 장소 분류 — places.category 칸이 없는 DB에서도 저장되도록 값이 있을 때만 보낸다 */
   category?: string | null
+  /** 종류 대분류 — places.category_group 칸이 없는 DB에서도 저장되도록 값이 있을 때만 보낸다 */
+  category_group?: string | null
   /** 비용 상세 내역 (jsonb). 비우면 null을 보내 이전 내역이 upsert에 남지 않게 한다 */
   cost_items: CostItem[] | null
 }
@@ -182,6 +185,7 @@ function toPlaceRows(trip: Trip): PlaceRow[] {
       cost: place.cost == null ? null : Math.round(place.cost),
       ...(place.area ? { area: place.area } : {}),
       ...(place.category ? { category: place.category } : {}),
+      ...(place.category && place.categoryGroup ? { category_group: place.categoryGroup } : {}),
       cost_items: place.costItems?.length ? place.costItems : null,
     })),
   )
@@ -200,6 +204,7 @@ function toPlace(row: PlaceRow): Place {
     cost: row.cost ?? undefined,
     area: row.area || undefined,
     category: row.category || undefined,
+    categoryGroup: isCategoryGroup(row.category_group) ? row.category_group : undefined,
     costItems: asCostItems(row.cost_items),
   }
 }
