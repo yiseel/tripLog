@@ -16,17 +16,18 @@ import {
   formatShortDateWithWeekday,
 } from '../utils/dates'
 import { normalizeTickets } from '../utils/tickets'
+import { Icon, type IconName } from '../components/Icon'
 
 interface Props {
   api: TripsApi
   auth: AuthApi
 }
 
-const TRANSPORT: Record<Transport, { label: string; icon: string }> = {
-  car: { label: '자동차', icon: '🚗' },
-  bus: { label: '버스', icon: '🚌' },
-  train: { label: '기차', icon: '🚆' },
-  plane: { label: '비행기', icon: '✈' },
+const TRANSPORT: Record<Transport, { label: string; icon: IconName }> = {
+  car: { label: '자동차', icon: 'car' },
+  bus: { label: '버스', icon: 'bus' },
+  train: { label: '기차', icon: 'train' },
+  plane: { label: '비행기', icon: 'plane' },
 }
 
 const LEGS: { key: keyof Tickets; label: string }[] = [
@@ -39,7 +40,7 @@ function hasContent(segment: TicketSegment): boolean {
 }
 
 /** 탑승권 모양 한 구간: [출발지 시간] → [도착지 시간], 아래에 편명 (금액은 비용 화면에서) */
-function BoardingPass({ segment, icon }: { segment: TicketSegment; icon: string }) {
+function BoardingPass({ segment, icon }: { segment: TicketSegment; icon: IconName }) {
   return (
     <li className="pass">
       <div className="pass__route">
@@ -49,7 +50,7 @@ function BoardingPass({ segment, icon }: { segment: TicketSegment; icon: string 
           <span>{segment.departTime || '--:--'}</span>
         </div>
         <span className="pass__icon" aria-hidden="true">
-          {icon}
+          <Icon name={icon} size={18} />
         </span>
         <div className="pass__end">
           <small>TO</small>
@@ -93,7 +94,7 @@ export function TripViewPage({ api, auth }: Props) {
   const bookings = [
     {
       key: 'lodgings',
-      icon: '🏨',
+      icon: 'bed' as IconName,
       label: '숙소',
       empty: '등록된 숙소가 없습니다',
       items: lodgings.map((item) => ({
@@ -105,7 +106,7 @@ export function TripViewPage({ api, auth }: Props) {
     },
     {
       key: 'reservations',
-      icon: '🎟',
+      icon: 'calendarCheck' as IconName,
       label: '기타 예약',
       empty: '등록된 예약이 없습니다',
       items: reservations.map((item) => ({
@@ -117,11 +118,11 @@ export function TripViewPage({ api, auth }: Props) {
     },
   ]
 
-  const facts: { icon: string; label: string; value: string }[] = [
-    { icon: '📍', label: '지역', value: trip.region || '-' },
-    { icon: '👥', label: '같이 간 사람', value: trip.companions.trim() || '혼자' },
-    { icon: transport?.icon ?? '🧭', label: '교통수단', value: transport?.label ?? '-' },
-    { icon: '🎯', label: '목적', value: trip.purpose?.trim() || '-' },
+  const facts: { icon: IconName; label: string; value: string }[] = [
+    { icon: 'mapPin', label: '지역', value: trip.region || '-' },
+    { icon: 'users', label: '같이 간 사람', value: trip.companions.trim() || '혼자' },
+    { icon: transport?.icon ?? 'compass', label: '교통수단', value: transport?.label ?? '-' },
+    { icon: 'target', label: '목적', value: trip.purpose?.trim() || '-' },
   ]
 
   return (
@@ -129,7 +130,8 @@ export function TripViewPage({ api, auth }: Props) {
       <header className="detail-top">
         <div className="detail-top__inner">
           <Link to="/" className="back-link">
-            ← Trip Log
+            <Icon name="arrowLeft" size={16} />
+            Trip Log
           </Link>
           <div className="detail-top__actions">
             <Link to={`/trips/${trip.id}/notes`} className="btn btn--ghost">
@@ -164,7 +166,7 @@ export function TripViewPage({ api, auth }: Props) {
                   {trip.startDate && <span>{formatShortDateWithWeekday(trip.startDate)}</span>}
                 </div>
                 <div className="trip-view__route-mid">
-                  <span aria-hidden="true">{transport?.icon ?? '→'}</span>
+                  <Icon name={transport?.icon ?? 'arrowRight'} size={24} />
                   <small>{nightsLabel}</small>
                 </div>
                 <div className="trip-view__route-end">
@@ -183,7 +185,8 @@ export function TripViewPage({ api, auth }: Props) {
                 총 비용 <strong>{totalCost > 0 ? formatCost(totalCost) : '-'}</strong>
               </span>
               <Link to={`/trips/${trip.id}/costs`} className="text-btn">
-                비용 상세 →
+                비용 상세
+                <Icon name="arrowRight" size={13} />
               </Link>
               <span className="trip-card__barcode" aria-hidden="true" />
             </div>
@@ -194,7 +197,7 @@ export function TripViewPage({ api, auth }: Props) {
           {facts.map((fact) => (
             <div key={fact.label} className="trip-view__fact">
               <span className="trip-view__fact-icon" aria-hidden="true">
-                {fact.icon}
+                <Icon name={fact.icon} size={19} />
               </span>
               <dt>{fact.label}</dt>
               <dd title={fact.value}>{fact.value}</dd>
@@ -208,7 +211,7 @@ export function TripViewPage({ api, auth }: Props) {
             <div key={group.key} className={`booking-card booking-card--${group.key}`}>
               <h3>
                 <span className="booking-card__icon" aria-hidden="true">
-                  {group.icon}
+                  <Icon name={group.icon} size={16} />
                 </span>
                 {group.label}
                 {group.items.length > 0 && <small>{group.items.length}</small>}
@@ -229,7 +232,8 @@ export function TripViewPage({ api, auth }: Props) {
                           onClick={() => setLinksOf({ title: item.name, links: item.links })}
                           aria-label={`${item.name} 링크 ${item.links.length}개 보기`}
                         >
-                          🔗 링크{item.links.length > 1 && <small>{item.links.length}</small>}
+                          <Icon name="link" size={13} />
+                          링크{item.links.length > 1 && <small>{item.links.length}</small>}
                         </button>
                       )}
                     </li>

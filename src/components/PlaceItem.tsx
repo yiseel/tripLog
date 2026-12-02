@@ -4,6 +4,7 @@ import type { Place } from '../types/trip'
 import { shortArea } from '../utils/address'
 import { categoryGroup } from '../utils/category'
 import { formatCost, formatTimeRange } from '../utils/dates'
+import { Icon } from './Icon'
 
 interface Props {
   place: Place
@@ -62,7 +63,7 @@ export function PlaceItem({ place, onEdit }: Props) {
         {...attributes}
         {...listeners}
       >
-        <span aria-hidden="true">≡</span>
+        <Icon name="grip" size={16} />
       </button>
       <PlaceItemBody place={place} />
       <div className="place-item__actions">

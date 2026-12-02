@@ -6,6 +6,7 @@ import type { AuthApi } from '../hooks/useAuth'
 import type { TripsApi } from '../hooks/useTrips'
 import type { ChecklistItem, NoteItem, Trip } from '../types/trip'
 import { autoTitle, formatDateRange } from '../utils/dates'
+import { Icon } from '../components/Icon'
 
 interface Props {
   api: TripsApi
@@ -64,6 +65,8 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
     setOpenNoteId(item.id)
   }
 
+  // 화면 순서: 안 챙긴 것 위, 챙긴 것 아래 (각 묶음 안은 원래 순서 — 체크를 풀면 제자리로)
+  const sortedChecklist = [...checklist].sort((a, b) => Number(a.done) - Number(b.done))
   const doneCount = filled(checklist).filter((item) => item.done).length
   const totalCount = filled(checklist).length
 
@@ -72,7 +75,8 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
       <header className="detail-top">
         <div className="detail-top__inner">
           <Link to={`/trips/${trip.id}`} className="back-link">
-            ← Trip Log
+            <Icon name="arrowLeft" size={16} />
+            Trip Log
           </Link>
           <div className="detail-top__actions">{savedFlash && <span className="save-flash">저장됨</span>}</div>
         </div>
@@ -137,7 +141,7 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
               <p className="notes-panel__empty">+ 를 눌러 준비물을 추가하세요</p>
             ) : (
               <ul className="notes-list">
-                {checklist.map((item) => (
+                {sortedChecklist.map((item) => (
                   <li key={item.id} className={`check-row${item.done ? ' check-row--done' : ''}`}>
                     <input
                       type="checkbox"
@@ -181,7 +185,7 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
                       }}
                       aria-label="준비물 삭제"
                     >
-                      ×
+                      <Icon name="x" size={16} />
                     </button>
                   </li>
                 ))}
@@ -220,36 +224,41 @@ function NotesBoard({ api, trip }: { api: TripsApi; trip: Trip }) {
                           <span className={`memo-row__title${title ? '' : ' memo-row__title--empty'}`}>
                             {title || '새 메모'}
                           </span>
-                          <span className="memo-row__chevron" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          className="notes-row__remove"
-                          onClick={() => {
-                            const next = notes.filter((entry) => entry.id !== item.id)
-                            setNotes(next)
-                            saveNotes(next)
-                          }}
-                          aria-label="메모 삭제"
-                        >
-                          ×
+                          <Icon name="chevronDown" size={16} className="memo-row__chevron" />
                         </button>
                       </div>
+                      {/* 펼쳤을 때만: 입력칸 + 아래 오른쪽 삭제 */}
                       {open && (
-                        <textarea
-                          id={`memo-${item.id}`}
-                          className="memo-row__text"
-                          value={item.text}
-                          onChange={(e) =>
-                            setNotes(
-                              notes.map((entry) => (entry.id === item.id ? { ...entry, text: e.target.value } : entry)),
-                            )
-                          }
-                          onBlur={() => saveNotes(notes)}
-                          placeholder="예: 환전은 시내에서, 숙소 체크인 15시"
-                          rows={2}
-                          autoFocus={item.id === focusId}
-                        />
+                        <div className="memo-row__body">
+                          <textarea
+                            id={`memo-${item.id}`}
+                            className="memo-row__text"
+                            value={item.text}
+                            onChange={(e) =>
+                              setNotes(
+                                notes.map((entry) =>
+                                  entry.id === item.id ? { ...entry, text: e.target.value } : entry,
+                                ),
+                              )
+                            }
+                            onBlur={() => saveNotes(notes)}
+                            placeholder="예: 환전은 시내에서, 숙소 체크인 15시"
+                            rows={2}
+                            autoFocus={item.id === focusId}
+                          />
+                          <button
+                            type="button"
+                            className="memo-row__delete"
+                            onClick={() => {
+                              const next = notes.filter((entry) => entry.id !== item.id)
+                              setNotes(next)
+                              saveNotes(next)
+                            }}
+                          >
+                            <Icon name="trash" size={14} />
+                            삭제
+                          </button>
+                        </div>
                       )}
                     </li>
                   )

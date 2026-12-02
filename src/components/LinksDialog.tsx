@@ -1,5 +1,6 @@
 import { useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from './Icon'
 
 interface Props {
   title: string
@@ -35,7 +36,8 @@ export function LinksDialog({ title, links, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id={titleId} className="dialog__title">
-          🔗 {title}
+          <Icon name="link" size={17} />
+          {title}
         </h2>
         <ul className="links-dialog__list">
           {links.map((link, index) => (

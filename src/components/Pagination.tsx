@@ -1,3 +1,5 @@
+import { Icon } from './Icon'
+
 interface Props {
   page: number
   totalPages: number
@@ -24,7 +26,7 @@ export function Pagination({ page, totalPages, onChange }: Props) {
         disabled={page === 1}
         aria-label="이전 페이지"
       >
-        ‹
+        <Icon name="chevronLeft" size={16} />
       </button>
       {pages.map((p) => (
         <button
@@ -44,7 +46,7 @@ export function Pagination({ page, totalPages, onChange }: Props) {
         disabled={page === totalPages}
         aria-label="다음 페이지"
       >
-        ›
+        <Icon name="chevronRight" size={16} />
       </button>
     </nav>
   )

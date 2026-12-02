@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from './Icon'
 
 interface Props {
   /** 현재 시작일·종료일 YYYY-MM-DD 또는 '' */
@@ -120,13 +121,13 @@ export function Calendar({ start, end, anchorRef, onSelect, onClose }: Props) {
     >
       <div className="calendar__head">
         <button type="button" className="calendar__nav" onClick={() => moveMonth(-1)} aria-label="이전 달">
-          ‹
+          <Icon name="chevronLeft" size={18} />
         </button>
         <strong>
           {year}년 {month + 1}월
         </strong>
         <button type="button" className="calendar__nav" onClick={() => moveMonth(1)} aria-label="다음 달">
-          ›
+          <Icon name="chevronRight" size={18} />
         </button>
       </div>
 

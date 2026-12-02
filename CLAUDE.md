@@ -10,7 +10,7 @@ npm run build    # tsc -b 타입체크 + vite build — 변경 후 검증은 이
 npm run lint     # oxlint
 ```
 
-- 테스트 코드 없음. git 저장소 아님.
+- 테스트 코드 없음.
 - lint의 `react(set-state-in-effect)` 경고 3건(KakaoMapPicker, PlaceModal, TripDetailPage)은 기존 패턴이며 무시해도 됨.
 - 이 환경에는 Python이 없다. 스크립트가 필요하면 node 사용.
 
@@ -31,7 +31,7 @@ React 19 + TypeScript + Vite, react-router-dom 7, @dnd-kit(드래그), uuid. 스
 | `src/pages/TripListPage.tsx` | hero + 새 여행 버튼 + 티켓 모양 카드 목록. 시작일 내림차순(같으면 `createdAt` 내림차순) 정렬. 검색 결과를 `PAGE_SIZE`(10)개씩 `Pagination`으로 나눔(검색 조건이 바뀌면 1페이지로) |
 | `src/pages/TripViewPage.tsx` | `/trips/:id` 정보 화면(읽기 전용, 스타일 `.trip-view*`). 상단 티켓(목록 카드와 같은 mask 절취선, 출발→도착·박수·장소 수·총 비용) + 정보 카드 4개 + 교통 티켓 탑승권(`.pass`) + 세로 시간축 타임라인(`TimelineView`, `.timeline-view*`)/스케줄 표 전환. [수정] → `/trips/:id/edit`. 목록 카드는 여기로 온다 |
 | `src/pages/TripCostPage.tsx` | `/trips/:id/costs` 비용 화면(정보 화면 상단 티켓의 "비용 상세 →"에서 진입). 일자별 카드(장소명·비용 + 일자 합계, 메모는 표시 안 함) + 맨 아래 전체 합계 티켓. 정보 화면의 타임라인·스케줄 표에는 비용을 표시하지 않는다(`ScheduleTable showCost={false}`) |
-| `src/pages/TripNotesPage.tsx` | `/trips/:id/notes` 준비물·메모 화면(정보 화면 header의 "준비물 · 메모"에서 진입). 왼쪽 준비물 체크리스트(체크박스·진행률, Enter로 다음 칸) / 오른쪽 메모(아코디언 — 접힌 줄은 메모 첫 줄을 제목으로, 누르면 입력칸이 펼쳐지며 한 번에 하나만 열림 `openNoteId`, `+`로 만든 새 메모는 펼친 채 시작). 720px 이하에서는 위에 `.notes-tabs`(준비물/메모 탭)가 나타나 한 칸씩만 보인다(`notes-board--checklist|notes` 클래스 + CSS로 숨김). `+`로 칸 추가, `×`로 삭제. 체크·삭제는 즉시, 글자는 blur 때 `api.updateTrip`으로 저장하며 빈 칸은 저장하지 않는다. 데이터 `Trip.checklist`/`notes`(optional) → DB `trips.checklist`/`notes`(jsonb, 쓴 적 있는 여행만 키를 보냄) |
+| `src/pages/TripNotesPage.tsx` | `/trips/:id/notes` 준비물·메모 화면(정보 화면 header의 "준비물 · 메모"에서 진입). 왼쪽 준비물 체크리스트(체크박스·진행률, Enter로 다음 칸. 화면에서만 안 챙긴 것 위·챙긴 것 아래로 정렬 `sortedChecklist` — 저장 순서는 그대로라 체크를 풀면 제자리로) / 오른쪽 메모(아코디언 — 접힌 줄은 메모 첫 줄 제목 + 오른쪽 `⌄`(펼치면 `⌃`), 누르면 입력칸이 펼쳐지며 한 번에 하나만 열림 `openNoteId`, 삭제는 펼친 안쪽 오른쪽 아래 `.memo-row__delete`, `+`로 만든 새 메모는 펼친 채 시작). 720px 이하에서는 위에 `.notes-tabs`(준비물/메모 탭)가 나타나 한 칸씩만 보인다(`notes-board--checklist|notes` 클래스 + CSS로 숨김). `+`로 칸 추가, `×`로 삭제. 체크·삭제는 즉시, 글자는 blur 때 `api.updateTrip`으로 저장하며 빈 칸은 저장하지 않는다. 데이터 `Trip.checklist`/`notes`(optional) → DB `trips.checklist`/`notes`(jsonb, 쓴 적 있는 여행만 키를 보냄) |
 | `src/components/TripPageFallback.tsx` | 정보·비용 화면 공용 "불러오는 중 / 로그인 필요 / 없는 여행" 화면 |
 | `src/pages/TripDetailPage.tsx` | `/trips/:id/edit` 수정 화면. meta-panel(여행 정보 폼) + 편집 타임라인(드래그·추가·수정) + 장소 모달. 스케줄 표 버튼 없음. 새 여행 작성도 여기로 바로 온다 |
 | `src/components/Timeline.tsx` | dnd-kit 일자별 타임라인(같은 날 순서 변경, 다른 날로 이동) |
@@ -40,6 +40,7 @@ React 19 + TypeScript + Vite, react-router-dom 7, @dnd-kit(드래그), uuid. 스
 | `src/components/PlaceModal.tsx` | 장소 추가/수정 모달 (카카오맵 검색, 시간대, 비용) |
 | `src/hooks/useAuth.ts` | Supabase Auth 세션(`user`, `signIn`, `signOut`). Supabase 미설정이면 `available=false` |
 | `src/pages/LoginPage.tsx`, `src/components/AuthButton.tsx` | `/login` 로그인/회원가입 화면. 아이디(영문 소문자·숫자·`_` 4~20자)는 `useAuth`가 내부용 이메일 `아이디@triplog.local`로 바꿔 Supabase Auth에 넘긴다(메일 발송 없음 — 대시보드에서 Confirm email 꺼야 함). 실제 아이디는 `user_metadata.username`·`profiles.username`. `@`가 든 입력은 예전 이메일 계정으로 보고 그대로 로그인. `AuthButton`은 목록 hero 우측 상단에만 있는 로그인/로그아웃 버튼(상세 header에는 두지 않음) |
+| `src/components/Icon.tsx` | 앱 공용 선 아이콘(`<Icon name="car" size={18} />`, Lucide 기반 24×24·선 1.8·`currentColor`). **이모지(🚗🏨📍)나 텍스트 기호(× ✕ ≡ ← ‹)를 아이콘으로 쓰지 말고 여기 `PATHS`에 추가해서 쓸 것.** `+` 원형 추가 버튼(`.notes-panel__add`, `.booking__add`)만 CSS 가상요소로 그린다 |
 | `src/hooks/useDialog.ts`, `src/components/DialogProvider.tsx` | 앱 전용 alert/confirm 팝업. `main.tsx`에서 `DialogProvider`로 감싸고 `const dialog = useDialog(); await dialog.confirm({...})`로 쓴다. **`window.alert/confirm` 대신 이걸 쓸 것** |
 | `src/lib/geoapify.ts`, `GeoapifyMapPicker.tsx` | **해외 여행**(`tripType === 'overseas'`)의 장소 검색·지도. Geoapify Autocomplete/Reverse API + Leaflet(`osm-bright` 타일). 여행 `region`으로 지도 시작 위치와 검색 근처 우선(`bias`)을 잡는다. 지도 아래 Geoapify/OSM 출처 표시 필수. 키 `VITE_GEOAPIFY_KEY` |
 | `src/lib/kakao.ts`, `KakaoMapPicker.tsx` | **국내 여행**의 장소 검색·지도(카카오맵 SDK). `PlaceModal`이 `overseas` prop으로 둘 중 하나를 고른다. 키가 없으면 직접 입력만 가능 |
@@ -55,7 +56,7 @@ React 19 + TypeScript + Vite, react-router-dom 7, @dnd-kit(드래그), uuid. 스
 - 숙소 `Trip.lodgings: Lodging[]`(숙소명·주소·`cost`) / 기타 예약 `Trip.reservations: Reservation[]`(예약명·메모·`cost`·`links?: string[]` — jsonb 안이라 DB 변경 없음. 수정 화면은 `BookingFields withLinks`의 "링크 추가"로 칸 추가(빈 칸 저장 안 함), 정보 화면은 링크 있는 예약 오른쪽 "🔗 링크" 버튼 → `LinksDialog` 팝업 목록) — optional, DB `trips.lodgings`/`reservations`(jsonb, 쓴 적 있는 여행만 키를 보냄). 수정 화면 `BookingFields`(제목 옆 `+`로 줄 추가, 빈 줄은 저장 안 함), 정보 화면은 목적 아래 `.trip-view__bookings`(이름·주소/메모만), 비용 화면은 DAY 1 위 "여행 전 예약"(교통 티켓 금액·숙소·기타 예약, 이름·금액). 금액 합산은 `utils/costs.ts`(`bookingGroups`, `tripTotalCost` — 정보 화면 총 비용도 예약 포함).
 - 비용 화면 전체 합계는 `전체 금액 / 1인 금액`. 인원 `Trip.headcount`(optional, 기본 1, 1~99) → DB `trips.headcount`(정한 적 있는 여행만 보냄). 제목 아래 `.cost-people`의 `−`/`+`로 바꾸면 즉시 `updateTrip`. 여행 전 예약의 항목별 토탈(`.cost-group__sum`, 교통·숙소·기타 예약)은 핑크 알약 + `/ 1인 금액`, 세부 내역 금액(`.cost-row__amount`)은 글자만.
 - 시간 입력은 `<input type="time">`이 아니라 텍스트 칸이다. `utils/time.ts`의 `typingTime`/`normalizeTime`(장소 모달·티켓 시간 공용)이 `1120`, `930`, `9` 같은 입력을 `HH:MM`으로 정리한다.
-- 스케줄 표: 시작 시간(없으면 종료 시간) 기준 행 정렬. 같은 시작 시간은 한 행에 묶임. 시간 없는 장소는 `-` 행에 등록 순서대로 아래쪽에.
+- 스케줄 표: 시작 시간(없으면 종료 시간)의 **정각** 행에 넣는다(13:20 → 13:00 행, 칸 안은 시간순). 행은 가장 이른 정각 ~ 가장 늦은 정각까지 빈 시간도 모두 둔다. 시간 없는 장소는 `-` 행에 등록 순서대로 아래쪽에.
 - meta-panel 값은 로컬 state에 두고 blur/선택 시 `persistMeta()`로 저장한다. 필수값(지역·시작일·종료일, 종료일 ≥ 시작일)은 `validateMeta`로 검사해 하나라도 비면 저장하지 않는다. 자동 저장은 조용히 건너뛰고, 저장 버튼/Enter일 때만 `.form-error` 메시지를 띄우고, 저장에 성공하면 그 여행의 정보 화면(`/trips/:id`)으로 이동한다(새 여행도 동일). 삭제하면 목록(`/`)으로.
 - "새 여행 작성"은 `useTrips`의 `draft`(메모리)만 만든다. 목록·저장소에는 저장 버튼(`saveTripMeta(..., publish=true)`)을 눌러야 추가된다. 그 전의 자동 저장·장소 추가 등은 `mutateTrip`이 draft에만 반영하며, 저장 없이 나가거나 새로고침하면 사라진다.
 

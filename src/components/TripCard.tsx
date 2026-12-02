@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom'
 import type { Transport, Trip } from '../types/trip'
 import { dayCount, formatDateDot, tripStatus } from '../utils/dates'
+import { Icon, type IconName } from './Icon'
 
 interface Props {
   trip: Trip
 }
 
-const TRANSPORT_ICON: Record<Transport, string> = {
-  car: '🚗',
-  bus: '🚌',
-  train: '🚆',
-  plane: '✈',
+const TRANSPORT_ICON: Record<Transport, IconName> = {
+  car: 'car',
+  bus: 'bus',
+  train: 'train',
+  plane: 'plane',
 }
 
 export function TripCard({ trip }: Props) {
@@ -48,7 +49,7 @@ export function TripCard({ trip }: Props) {
               <strong>{formatDateDot(trip.startDate)}</strong>
             </div>
             <span className="trip-card__route-icon" aria-hidden="true">
-              {trip.transport ? TRANSPORT_ICON[trip.transport] : '→'}
+              <Icon name={trip.transport ? TRANSPORT_ICON[trip.transport] : 'arrowRight'} size={18} />
             </span>
             <div className="trip-card__route-end">
               <small>도착</small>

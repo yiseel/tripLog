@@ -21,6 +21,7 @@ import type {
 import { hasLodging, hasReservation, reservationLinks } from '../utils/costs'
 import { autoTitle, formatDateRange } from '../utils/dates'
 import { EMPTY_TICKETS, normalizeTickets } from '../utils/tickets'
+import { Icon } from '../components/Icon'
 
 interface Props {
   api: TripsApi
@@ -223,7 +224,8 @@ export function TripDetailPage({ api, auth }: Props) {
         <div className="detail-top__inner">
           {/* 이미 목록에 있는 여행은 정보 화면으로, 저장 전 새 여행은 목록으로 */}
           <Link to={trip.id === api.draftId ? '/' : `/trips/${trip.id}`} className="back-link">
-            ← Trip Log
+            <Icon name="arrowLeft" size={16} />
+            Trip Log
           </Link>
           <div className="detail-top__actions">
             {savedFlash && <span className="save-flash">저장됨</span>}

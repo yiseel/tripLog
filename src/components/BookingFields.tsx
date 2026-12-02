@@ -1,4 +1,5 @@
 import { v4 as uuid } from 'uuid'
+import { Icon } from './Icon'
 
 /** 숙소(name·address·cost)와 기타 예약(name·memo·cost·links)을 같은 모양으로 입력 */
 interface BookingItem {
@@ -115,7 +116,7 @@ export function BookingFields<T extends BookingItem>({
               onClick={() => remove(item.id)}
               aria-label={`${title} 삭제`}
             >
-              ×
+              <Icon name="x" size={16} />
             </button>
 
             {withLinks && (
@@ -137,12 +138,13 @@ export function BookingFields<T extends BookingItem>({
                       onClick={() => removeLink(item, index)}
                       aria-label={`링크 ${index + 1} 삭제`}
                     >
-                      ×
+                      <Icon name="x" size={16} />
                     </button>
                   </div>
                 ))}
                 <button type="button" className="booking__link-add" onClick={() => addLink(item)}>
-                  🔗 링크 추가
+                  <Icon name="link" size={13} />
+                  링크 추가
                 </button>
               </div>
             )}

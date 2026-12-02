@@ -5,6 +5,7 @@ import { CATEGORY_GROUPS, categoryGroup, type CategoryGroup } from '../utils/cat
 import { normalizeTime, typingTime } from '../utils/time'
 import { GeoapifyMapPicker } from './GeoapifyMapPicker'
 import { KakaoMapPicker, type MapSelection } from './KakaoMapPicker'
+import { Icon } from './Icon'
 
 /** 세부 종류 셀렉트의 "직접입력" 값 */
 const CUSTOM = '__custom'
@@ -132,7 +133,7 @@ export function PlaceModal({ open, dayLabel, initial, overseas, region, onClose,
             <h2 id={titleId}>{initial ? '장소 수정' : '장소 추가'}</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </header>
 

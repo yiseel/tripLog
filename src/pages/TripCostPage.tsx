@@ -3,6 +3,7 @@ import { tripPageFallback } from '../components/TripPageFallback'
 import type { AuthApi } from '../hooks/useAuth'
 import type { TripsApi } from '../hooks/useTrips'
 import { bookingGroups, sumLines, sumPlaces, type BookingGroup } from '../utils/costs'
+import { Icon, type IconName } from '../components/Icon'
 import {
   addDays,
   autoTitle,
@@ -18,10 +19,10 @@ interface Props {
 
 const MAX_HEADCOUNT = 99
 
-const GROUP_ICONS: Record<BookingGroup['key'], string> = {
-  tickets: '🎫',
-  lodgings: '🏨',
-  reservations: '🎟',
+const GROUP_ICONS: Record<BookingGroup['key'], IconName> = {
+  tickets: 'ticket',
+  lodgings: 'bed',
+  reservations: 'calendarCheck',
 }
 
 function CostAmount({ cost }: { cost?: number }) {
@@ -57,7 +58,8 @@ export function TripCostPage({ api, auth }: Props) {
       <header className="detail-top">
         <div className="detail-top__inner">
           <Link to={`/trips/${trip.id}`} className="back-link">
-            ← Trip Log
+            <Icon name="arrowLeft" size={16} />
+            Trip Log
           </Link>
         </div>
       </header>
@@ -84,7 +86,7 @@ export function TripCostPage({ api, auth }: Props) {
               disabled={headcount <= 1}
               aria-label="인원 줄이기"
             >
-              −
+              <Icon name="minus" size={14} />
             </button>
             <strong aria-live="polite">{headcount}명</strong>
             <button
@@ -93,7 +95,7 @@ export function TripCostPage({ api, auth }: Props) {
               disabled={headcount >= MAX_HEADCOUNT}
               aria-label="인원 늘리기"
             >
-              +
+              <Icon name="plus" size={14} />
             </button>
           </div>
         </div>
@@ -113,7 +115,7 @@ export function TripCostPage({ api, auth }: Props) {
                   <h3 className="cost-group__title">
                     <span className="cost-group__name">
                       <span className="cost-group__icon" aria-hidden="true">
-                        {GROUP_ICONS[group.key]}
+                        <Icon name={GROUP_ICONS[group.key]} size={15} />
                       </span>
                       {group.label}
                       <small>{group.lines.length}건</small>

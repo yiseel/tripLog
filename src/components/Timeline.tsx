@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom'
 import type { Place } from '../types/trip'
 import { formatDayHeader } from '../utils/dates'
 import { PlaceItem, PlaceItemBody } from './PlaceItem'
+import { Icon } from './Icon'
 
 interface Props {
   startDate: string
@@ -173,7 +174,9 @@ export function Timeline({
         <DragOverlay>
           {activePlace ? (
             <div className="place-item place-item--overlay">
-              <span className="place-item__handle">≡</span>
+              <span className="place-item__handle">
+              <Icon name="grip" size={16} />
+            </span>
               <PlaceItemBody place={activePlace} />
             </div>
           ) : null}

@@ -172,14 +172,16 @@ URL과 publishable(또는 anon) 키가 둘 다 있어야 Supabase를 쓴다. 카
    | `20261102120000_trip_checklist_notes.sql` | `trips.checklist`, `trips.notes` (준비물·메모). 이미 있으면 건너뜀 |
    | `20261102150000_trip_bookings.sql` | `trips.lodgings`, `trips.reservations` (숙소·기타 예약). 이미 있으면 건너뜀 |
    | `20261103120000_trip_headcount.sql` | `trips.headcount` (비용을 나눌 인원) |
+   | `20261123120000_place_category.sql` | `places.category` (장소 종류 세부값) |
 
 2. **이메일 확인 끄기**: Authentication → Sign In / Providers → Email에서 **Confirm email을 끈다.** 아이디를 가짜 이메일로 바꿔 가입시키므로, 켜 두면 가입이 막힌다.
 
-### 3-3. Netlify 배포
-정적 파일만 올리면 된다. 설정은 `netlify.toml`과 `public/_redirects`에 있다.
+### 3-3. Vercel 배포
+정적 파일만 올리면 된다. 설정은 `vercel.json`에 있다.
 
-- **폴더를 직접 올릴 때**: 로컬 `.env`가 있는 상태에서 `npm run build`를 실행하고, `dist` 폴더를 [Netlify Drop](https://app.netlify.com/drop)에 올린다. `public/_redirects`가 `dist`에 들어가서 `/trips/아이디`를 새로고침해도 페이지가 열린다.
-- **Git으로 연결할 때**: 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 22. 환경 변수는 Netlify의 Environment variables에 넣는다. `.env`는 올리지 않는다. 지도·Supabase 공개 키가 번들에 들어가도 배포가 막히지 않도록 `netlify.toml`에 검사 예외가 있다.
+- **Git으로 연결**: 빌드 명령 `npm run build`, 출력 폴더 `dist`(Vite 프리셋 기본값). 환경 변수(`VITE_*`)는 Vercel 프로젝트 Settings → Environment Variables에 넣는다. `.env`는 올리지 않는다.
+- `vercel.json`의 `rewrites`가 서비스 워커·아이콘·`assets/` 같은 실제 파일을 뺀 모든 주소를 `index.html`로 보내서 `/trips/아이디`를 새로고침해도 페이지가 열린다. `public/`에 파일을 새로 두면 예외 목록에도 추가할 것.
+- `headers`는 `sw.js`·`manifest.webmanifest`를 캐시하지 않게 해서 배포 때마다 새 버전이 바로 깔리게 한다.
 - 배포 주소가 나오면 카카오 JavaScript SDK 도메인에 그 주소를 추가한다. `localhost`만 등록돼 있으면 배포 사이트에서 국내 지도가 열리지 않는다.
 
 ---
@@ -288,8 +290,7 @@ src/
    ├─ costs.ts             예약·장소 금액 합산
    ├─ address.ts           짧은 지역 표시 계산
    └─ storage.ts           localStorage 캐시
-netlify.toml               Netlify 빌드 설정, SPA에서 새로고침해도 index.html을 연다
-public/_redirects          빌드 시 dist로 복사되는 같은 리다이렉트
+vercel.json                Vercel 설정: SPA 주소 새로고침 → index.html, 서비스 워커 캐시 끄기
 supabase/migrations/       DB 변경 SQL (파일 이름 순서대로 실행)
 ```
 

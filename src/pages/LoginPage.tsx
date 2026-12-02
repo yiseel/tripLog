@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import type { AuthApi } from '../hooks/useAuth'
+import { Icon } from '../components/Icon'
 
 interface Props {
   auth: AuthApi
@@ -55,7 +56,8 @@ export function LoginPage({ auth }: Props) {
     <div className="page page--login">
       <div className="login-card">
         <Link to="/" className="back-link">
-          ← Trip Log
+          <Icon name="arrowLeft" size={16} />
+            Trip Log
         </Link>
         <h1>{mode === 'signUp' ? '회원가입' : '로그인'}</h1>
 

@@ -57,9 +57,8 @@ npm run lint     # oxlint
 2. Authentication → Sign In / Providers → Email에서 **Confirm email을 끕니다.**
    앱은 아이디를 내부용 이메일 `아이디@triplog.local`로 바꿔 가입시키기 때문에, 켜 두면 가입이 막힙니다.
 
-## 배포 (Netlify)
+## 배포 (Vercel)
 
-`netlify.toml`에 빌드 설정(`npm run build` → `dist`)과 SPA 주소 처리가 들어 있습니다.
+Git 저장소를 Vercel에 연결하면 `npm run build` → `dist`로 배포됩니다. `vercel.json`에 SPA 주소 처리와 서비스 워커 캐시 설정이 들어 있습니다.
 
-- **Git 연결 배포**: Netlify 사이트 설정의 Environment variables에 위 `VITE_*` 값을 넣습니다.
-- **폴더 직접 업로드**: 로컬에서 `npm run build`를 한 뒤 `dist`를 올립니다.
+- Vercel 프로젝트 Settings → Environment Variables에 위 `VITE_*` 값을 넣습니다.

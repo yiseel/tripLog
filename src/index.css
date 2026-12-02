@@ -105,13 +105,11 @@ em {
   justify-content: center;
   gap: 0.4rem;
   border: 1px solid transparent;
-  /* border-radius: 999px; */
   border-radius: 16px;
   padding: 0.7rem 1.2rem;
   background: var(--sea);
   color: #fff;
   cursor: pointer;
-  /* transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; */
 }
 
 .btn:hover {
@@ -128,7 +126,6 @@ em {
   background: var(--gold);
   color: #1d3d48;
   font-weight: 600;
-  /* box-shadow: 0 10px 24px rgba(163, 204, 218, 0.5); */
 }
 
 .btn--primary:hover {
@@ -160,6 +157,7 @@ em {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.32rem 0.75rem;
@@ -195,6 +193,30 @@ em {
   background: rgba(180, 35, 24, 0.08);
   border-color: rgba(180, 35, 24, 0.4);
   color: var(--danger);
+}
+
+/* 공용 선 아이콘 (components/Icon.tsx) — 색은 글자색을 따른다 */
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* 아이콘 + 글자 버튼·링크: 가로로 나란히 */
+.back-link,
+.booking__link-add,
+.links-dialog .dialog__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.icon-btn,
+.notes-row__remove,
+.calendar__nav,
+.pagination__item,
+.cost-people button {
+  display: inline-grid;
+  place-items: center;
 }
 
 .icon-btn {
@@ -290,7 +312,6 @@ em {
   margin: 0 auto 4.5rem;
   display: grid;
   gap: 1rem;
-  /* animation: rise 0.8s 0.15s ease both; */
 }
 
 .hero h1 {
@@ -389,7 +410,6 @@ em {
   margin: calc(var(--cta-height) / -2) auto 0;
   display: flex;
   justify-content: center;
-  /* animation: rise 0.8s 0.25s ease both; */
   margin-bottom: 20px;
 }
 
@@ -604,7 +624,6 @@ em {
 
 .trip-card__route-icon {
   color: var(--sea);
-  font-size: 1.02rem;
 }
 
 .trip-card__stub {
@@ -616,7 +635,6 @@ em {
   padding: 0 1.3rem;
   /* 절취선 */
   border-top: 2px dashed rgba(47, 107, 128, 0.2);
-  /* background: var(--sand); */
 }
 
 .trip-card__count {
@@ -777,7 +795,6 @@ em {
   top: 0;
   z-index: 30;
   width: 100%;
-  /* background: rgba(189, 227, 195, 0.92); */
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 8px 24px rgba(33, 79, 96, 0.04);
@@ -821,7 +838,6 @@ em {
   padding: 1.6rem 1.5rem 1.7rem;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) + 4px);
-  /* background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgb(186 211 248 / 88%)), var(--gold); */
   background: #fff;
   box-shadow: var(--shadow);
   animation: rise 0.55s ease both;
@@ -933,8 +949,8 @@ em {
   gap: 0.2rem;
 }
 
-.trip-view__route-mid span {
-  font-size: 1.4rem;
+.trip-view__route-mid .icon {
+  color: var(--sea);
 }
 
 .trip-view__route-mid small {
@@ -1002,7 +1018,7 @@ em {
   height: 2.4rem;
   border-radius: 12px;
   background: var(--mist);
-  font-size: 1.07rem;
+  color: var(--sea-deep);
 }
 
 .trip-view__fact:nth-child(1) .trip-view__fact-icon {
@@ -1075,7 +1091,7 @@ em {
   height: 2rem;
   border-radius: 10px;
   background: rgba(248, 247, 186, 0.7);
-  font-size: 0.93rem;
+  color: var(--sea-deep);
 }
 
 .booking-card--reservations .booking-card__icon {
@@ -1282,6 +1298,7 @@ em {
   height: 2.2rem;
   border-radius: 50%;
   background: var(--foam);
+  color: var(--sea-deep);
 }
 
 .pass__stub {
@@ -1473,7 +1490,7 @@ em {
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-/* 메모 한 개: 아코디언 — [첫 줄 제목 ▾] [×] / 펼치면 아래에 입력칸 */
+/* 메모 한 개: 아코디언 — [첫 줄 제목 ⌄] / 펼치면(⌃) 아래에 입력칸 + 오른쪽 아래 삭제 */
 .memo-row {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
@@ -1492,7 +1509,7 @@ em {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   min-width: 0;
   padding: 0.5rem 0.2rem;
   border: 0;
@@ -1518,32 +1535,46 @@ em {
   font-weight: 400;
 }
 
-/* 꺾쇠: 접힘 ▾ → 펼침 ▴ */
+/* 꺾쇠(오른쪽 끝): 접힘 ⌄ → 펼침 ⌃ */
 .memo-row__chevron {
-  flex-shrink: 0;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: 0 0.2rem 0.2rem;
-  border-right: 2px solid var(--sea);
-  border-bottom: 2px solid var(--sea);
-  transform: rotate(45deg);
+  color: var(--sea);
   transition: transform 0.2s ease;
 }
 
 .memo-row--open .memo-row__chevron {
-  margin-top: 0.25rem;
-  margin-bottom: 0;
-  transform: rotate(-135deg);
+  transform: rotate(180deg);
 }
 
 .memo-row--open {
   background: #fff;
 }
 
-.memo-row--open .memo-row__text {
-  margin-bottom: 0.3rem;
+.memo-row__body {
+  display: grid;
+  gap: 0.2rem;
+  padding-bottom: 0.3rem;
   border-top: 1px dashed var(--line);
   animation: memo-open 0.2s ease;
+}
+
+.memo-row__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.memo-row__delete:hover {
+  background: rgba(180, 35, 24, 0.08);
+  color: var(--danger);
 }
 
 @keyframes memo-open {
@@ -1600,8 +1631,6 @@ em {
   border-radius: 50%;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 1.02rem;
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -1813,8 +1842,6 @@ em {
   border-radius: 50%;
   background: #fff;
   color: var(--sea);
-  font-size: 1rem;
-  line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -1900,7 +1927,7 @@ em {
   height: 1.75rem;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.85);
-  font-size: 0.9rem;
+  color: var(--sea-deep);
 }
 
 .cost-group__name small {
@@ -2203,22 +2230,11 @@ em {
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.date-range__picker svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
 .date-range__picker:hover,
 .date-range__picker--open {
   border-color: rgba(47, 107, 128, 0.35);
   background: var(--foam);
 }
-
-/* .meta-form .date-input input {
-  height: var(--date-row-height);
-} */
 
 .date-input {
   display: grid;
@@ -2266,8 +2282,6 @@ em {
   border-radius: 50%;
   background: transparent;
   color: var(--sea);
-  font-size: 1.12rem;
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -2418,9 +2432,7 @@ em {
 }
 
 .segmented__item--active {
-  /* border-color: var(--sand); */
   background: var(--foam);
-  /* color: #fff; */
 }
 
 .meta-form__tickets {
@@ -2627,22 +2639,6 @@ em {
   background: #fff;
 }
 
-/* Place tags */
-.tag {
-  display: inline-block;
-  padding: 0.12rem 0.55rem;
-  border-radius: 999px;
-  background: var(--sand);
-  color: var(--sea);
-  font-size: 0.73rem;
-  font-weight: 600;
-}
-
-.tag--gold {
-  background: rgba(245, 210, 210, 0.75);
-  color: #8a4545;
-}
-
 /* Modal: time & cost */
 .modal__row {
   display: grid;
@@ -2846,18 +2842,12 @@ em {
   height: 28px;
   border: 0;
   border-radius: 8px;
-  /* background: var(--gold); */
   color: var(--sea);
   cursor: grab;
   touch-action: none;
 }
 
 /* 1줄: 장소명 | 시간대, 2줄: 간략메모(작게). 각 줄은 넘치면 말줄임 */
-/* 정보 화면: 손잡이·수정 버튼 없이 본문만 */
-.place-item--static {
-  grid-template-columns: 1fr;
-}
-
 .place-item__body {
   display: grid;
   gap: 0.15rem;
@@ -2874,7 +2864,7 @@ em {
 
 .place-item__body h4 {
   flex-shrink: 1;
-  min-width: 0;
+  min-width: 0; 
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3339,11 +3329,6 @@ em {
   .hero__inner {
     margin-bottom: 3.2rem;
   }
-/* 
-  .list-main {
-    margin-top: -1.8rem;
-  } */
-
   /* 준비물·메모: 탭으로 한 칸씩 */
   .segmented.notes-tabs {
     display: flex;
@@ -3395,11 +3380,6 @@ em {
     font-size: 0.71rem;
     white-space: normal;
   }
-
-  /* .detail-top__inner {
-    flex-direction: column;
-    align-items: stretch;
-  } */
 
   .detail-top__actions {
     justify-content: flex-end;

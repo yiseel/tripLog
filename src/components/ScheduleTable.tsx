@@ -14,6 +14,12 @@ function timeKey(place: Place): string {
   return place.startTime || place.endTime || ''
 }
 
+/** "13:20" → 13 (정각 행). 시간이 없으면 -1 */
+function hourOf(place: Place): number {
+  const key = timeKey(place)
+  return key ? Number(key.slice(0, 2)) : -1
+}
+
 function ScheduleCell({
   places,
   dayIndex,
@@ -60,8 +66,12 @@ function ScheduleCell({
 }
 
 export function ScheduleTable({ startDate, days, onEditPlace, showCost = true }: Props) {
-  // 시간대를 입력한 장소는 시간순 행으로, 입력하지 않은 장소는 기존 순서대로 아래에 배치한다
-  const timeKeys = [...new Set(days.flat().map(timeKey).filter(Boolean))].sort()
+  // 시간대를 입력한 장소는 정각 행(13:20 → 13:00 줄)으로, 입력하지 않은 장소는 기존 순서대로 아래에 배치한다.
+  // 행은 가장 이른 시각 ~ 가장 늦은 시각 사이의 모든 정각 (빈 시간도 줄을 둔다)
+  const usedHours = days.flat().map(hourOf).filter((hour) => hour >= 0)
+  const hours = usedHours.length
+    ? Array.from({ length: Math.max(...usedHours) - Math.min(...usedHours) + 1 }, (_, i) => Math.min(...usedHours) + i)
+    : []
   const untimed = days.map((places) => places.filter((p) => !timeKey(p)))
   const untimedRows = Math.max(0, ...untimed.map((list) => list.length))
   const hasAny = days.some((places) => places.length > 0)
@@ -81,16 +91,18 @@ export function ScheduleTable({ startDate, days, onEditPlace, showCost = true }:
           </tr>
         </thead>
         <tbody>
-          {timeKeys.map((key) => (
-            <tr key={key}>
+          {hours.map((hour) => (
+            <tr key={hour}>
               <th scope="row" className="schedule-table__time">
-                {key}
+                {String(hour).padStart(2, '0')}:00
               </th>
               {days.map((places, dayIndex) => (
                 <ScheduleCell
                   key={dayIndex}
                   dayIndex={dayIndex}
-                  places={places.filter((p) => timeKey(p) === key)}
+                  places={places
+                    .filter((p) => hourOf(p) === hour)
+                    .sort((a, b) => timeKey(a).localeCompare(timeKey(b)))}
                   onEditPlace={onEditPlace}
                   showCost={showCost}
                 />
