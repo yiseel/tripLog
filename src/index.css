@@ -175,10 +175,13 @@ em {
     transform 0.15s ease;
 }
 
-.text-btn:hover {
-  background: var(--foam);
-  border-color: rgba(47, 107, 128, 0.35);
-  color: var(--sea-deep);
+/* 터치 화면은 누른 뒤에도 :hover 가 남아 초록 배경이 고정돼 보이므로, 마우스가 있는 기기에서만 */
+@media (hover: hover) {
+  .text-btn:hover {
+    background: var(--foam);
+    border-color: rgba(47, 107, 128, 0.35);
+    color: var(--sea-deep);
+  }
 }
 
 .text-btn:active {
