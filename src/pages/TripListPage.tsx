@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthButton } from '../components/AuthButton'
+import { Icon } from '../components/Icon'
 import { Pagination } from '../components/Pagination'
 import { TripCard } from '../components/TripCard'
 import type { AuthApi } from '../hooks/useAuth'
@@ -30,6 +31,8 @@ export function TripListPage({ api, auth }: Props) {
   const [tripType, setTripType] = useState<TripType | ''>('')
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
+  /** 검색칸 열림 — 기본은 닫아서 목록을 더 보이게 한다 */
+  const [searchOpen, setSearchOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const handleCreate = () => {
@@ -41,10 +44,7 @@ export function TripListPage({ api, auth }: Props) {
     navigate(`/trips/${trip.id}/edit`)
   }
 
-  const years = useMemo(
-    () => [...new Set(api.trips.flatMap(tripYears))].sort((a, b) => b - a),
-    [api.trips],
-  )
+  const years = useMemo(() => [...new Set(api.trips.flatMap(tripYears))].sort((a, b) => b - a), [api.trips])
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -57,9 +57,7 @@ export function TripListPage({ api, auth }: Props) {
       return true
     })
     // 시작일이 최근인 여행부터, 같은 날이면 나중에 만든 여행부터
-    return matched.sort(
-      (a, b) => b.startDate.localeCompare(a.startDate) || b.createdAt.localeCompare(a.createdAt),
-    )
+    return matched.sort((a, b) => b.startDate.localeCompare(a.startDate) || b.createdAt.localeCompare(a.createdAt))
   }, [api.trips, year, tripType, query])
 
   // 삭제 등으로 페이지 수가 줄면 마지막 페이지로 맞춘다
@@ -71,6 +69,21 @@ export function TripListPage({ api, auth }: Props) {
     setPage(next)
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const filtering = Boolean(year || tripType || query.trim())
+
+  const resetSearch = () => {
+    setYear('')
+    setTripType('')
+    setQuery('')
+    setPage(1)
+  }
+
+  // 개수 줄(검색 버튼 포함) — 로그인돼 있고 여행이 하나라도 있으면 검색 결과가 0건이어도 보인다
+  const showSummary =
+    !(auth.loading || (api.loading && api.trips.length === 0)) &&
+    !(auth.available && !auth.user) &&
+    api.trips.length > 0
 
   // 카드 목록이 보이는 상태(불러오는 중·로그인 필요·빈 목록·검색 결과 없음이 아님)
   const showList =
@@ -90,48 +103,6 @@ export function TripListPage({ api, auth }: Props) {
             <AuthButton auth={auth} />
           </div>
           <p className="brand">Trip Log</p>
-
-          <div className="trip-search" role="search">
-            <select
-              className="trip-search__year"
-              value={year}
-              onChange={(e) => {
-                setYear(e.target.value)
-                setPage(1)
-              }}
-              aria-label="연도 선택"
-            >
-              <option value="">전체 연도</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}년
-                </option>
-              ))}
-            </select>
-            <select
-              className="trip-search__year"
-              value={tripType}
-              onChange={(e) => {
-                setTripType(e.target.value as TripType | '')
-                setPage(1)
-              }}
-              aria-label="여행 구분 선택"
-            >
-              <option value="">국내·해외</option>
-              <option value="domestic">국내 여행</option>
-              <option value="overseas">해외 여행</option>
-            </select>
-            <input
-              type="search"
-              className="trip-search__query"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setPage(1)
-              }}
-              aria-label="여행 제목 검색"
-            />
-          </div>
         </div>
       </header>
 
@@ -142,20 +113,83 @@ export function TripListPage({ api, auth }: Props) {
         </button>
       </div>
 
-      {/* 개수 · 페이지 위치도 고정 — 카드 목록이 보일 때만 */}
-      {showList && (
+      {/* 개수 · 페이지 위치 · [검색] 버튼도 고정. 검색칸은 버튼으로 열고 닫는다 */}
+      {showSummary && (
         <div className="list-summary">
           <div className="trip-search__count">
             <p>
-              {year || tripType || query.trim() ? '검색 결과' : '전체 여행'}
+              {filtering ? '검색 결과' : '전체 여행'}
               <strong>{filtered.length}</strong>
             </p>
-            {totalPages > 1 && (
-              <span>
-                {currentPage} / {totalPages} 페이지
-              </span>
-            )}
+            <div className="trip-search__tools">
+              {showList && totalPages > 1 && (
+                <span>
+                  {currentPage} / {totalPages} 페이지
+                </span>
+              )}
+              {/* 닫혀 있어도 검색 조건이 걸려 있으면 색으로 표시 */}
+              <button
+                type="button"
+                className={`text-btn search-toggle${filtering ? ' search-toggle--active' : ''}`}
+                onClick={() => setSearchOpen((open) => !open)}
+                aria-expanded={searchOpen}
+                aria-controls="trip-search"
+              >
+                <Icon name={searchOpen ? 'x' : 'search'} size={14} />
+                {searchOpen ? '닫기' : '검색'}
+              </button>
+            </div>
           </div>
+          {searchOpen && (
+            <div className="trip-search__panel">
+              <div id="trip-search" className="trip-search" role="search">
+                <select
+                  className="trip-search__year"
+                  value={year}
+                  onChange={(e) => {
+                    setYear(e.target.value)
+                    setPage(1)
+                  }}
+                  aria-label="연도 선택"
+                >
+                  <option value="">전체 연도</option>
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}년
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="trip-search__year"
+                  value={tripType}
+                  onChange={(e) => {
+                    setTripType(e.target.value as TripType | '')
+                    setPage(1)
+                  }}
+                  aria-label="여행 구분 선택"
+                >
+                  <option value="">국내·해외</option>
+                  <option value="domestic">국내 여행</option>
+                  <option value="overseas">해외 여행</option>
+                </select>
+                <input
+                  type="search"
+                  className="trip-search__query"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setPage(1)
+                  }}
+                  aria-label="여행 제목 검색"
+                />
+              </div>
+              {filtering && (
+                <button type="button" className="text-btn trip-search__reset" onClick={resetSearch}>
+                  초기화
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -188,16 +222,7 @@ export function TripListPage({ api, auth }: Props) {
           ) : filtered.length === 0 ? (
             <div className="empty-state">
               <p>조건에 맞는 여행이 없습니다.</p>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  setYear('')
-                  setTripType('')
-                  setQuery('')
-                  setPage(1)
-                }}
-              >
+              <button type="button" className="btn btn--ghost" onClick={resetSearch}>
                 검색 초기화
               </button>
             </div>
