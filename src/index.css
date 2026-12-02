@@ -1729,7 +1729,7 @@ em {
   display: grid;
   gap: 0.3rem;
   margin: -0.35rem 0 0;
-  /* 오른쪽은 총 금액 버튼(여백 + 연필 아이콘)보다 안쪽에서 끝나게 */
+  /* 오른쪽은 총 비용 버튼(여백 + 연필 아이콘)보다 안쪽에서 끝나게 */
   padding: 0 2.3rem 0 0.35rem;
   list-style: none;
   color: var(--ink-soft);
@@ -1800,7 +1800,7 @@ em {
   color: inherit;
 }
 
-/* 장소 금액 팝업: 총 금액 + 상세 내역(내역명 | 금액 | 삭제) */
+/* 장소 비용 팝업: 총 비용 + 상세 내역(내역명 | 금액 | 삭제) */
 .cost-dialog {
   width: min(440px, 100%);
   max-height: calc(100vh - 2rem);
@@ -1812,7 +1812,7 @@ em {
   margin: 0 0 0.2rem;
 }
 
-/* 장소명과 총 금액 칸 사이를 띄운다 */
+/* 장소명과 총 비용 칸 사이를 띄운다 */
 .cost-dialog__head {
   margin-bottom: 0.5rem;
   padding-bottom: 0.9rem;
@@ -1850,7 +1850,7 @@ em {
   padding: 0.6rem 0.7rem;
 }
 
-/* 상세 내역이 있으면 총 금액은 합계 표시용 */
+/* 상세 내역이 있으면 총 비용은 합계 표시용 */
 .cost-dialog input[readonly] {
   background: rgba(245, 210, 210, 0.28);
   color: #8a4545;

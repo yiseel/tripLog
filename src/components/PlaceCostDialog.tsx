@@ -23,8 +23,8 @@ const digits = (value: string) => value.replace(/[^\d]/g, '')
 const withCommas = (value: string) => (value ? Number(value).toLocaleString('ko-KR') : '')
 
 /**
- * 비용 화면의 장소 금액 팝업.
- * 상세 내역에 금액이 하나라도 있으면 총 금액 = 내역 합계, 없으면 직접 입력한 총 금액.
+ * 비용 화면의 장소 비용 팝업.
+ * 상세 내역에 금액이 하나라도 있으면 총 비용 = 내역 합계, 없으면 직접 입력한 총 비용.
  */
 export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
   const titleId = useId()
@@ -99,7 +99,7 @@ export function PlaceCostDialog({ dayLabel, place, onClose, onSave }: Props) {
         </div>
 
         <label className="cost-dialog__field">
-          <span>총 금액</span>
+          <span>총 비용</span>
           <div className="cost-input">
             <input
               inputMode="numeric"

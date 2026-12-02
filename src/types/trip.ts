@@ -9,7 +9,7 @@ export interface Place {
   startTime?: string
   /** HH:MM */
   endTime?: string
-  /** 장소 비용(원). 상세 내역에 금액이 있으면 그 합계, 없으면 직접 입력한 총 금액 */
+  /** 장소 비용(원). 상세 내역에 금액이 있으면 그 합계, 없으면 직접 입력한 총 비용 */
   cost?: number
   /** 비용 상세 내역 (비용 화면에서 입력). 나중에 추가된 필드라 optional */
   costItems?: CostItem[]

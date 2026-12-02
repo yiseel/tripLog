@@ -295,7 +295,7 @@ export function useTrips(userId?: string | null) {
     [mutateTrip],
   )
 
-  /** 비용 화면에서 장소 한 곳의 총 금액·상세 내역을 바꾼다 */
+  /** 비용 화면에서 장소 한 곳의 총 비용·상세 내역을 바꾼다 */
   const updatePlaceCost = useCallback(
     (tripId: string, dayIndex: number, placeId: string, cost: Pick<Place, 'cost' | 'costItems'>) => {
       return mutateTrip(tripId, (trip) => ({

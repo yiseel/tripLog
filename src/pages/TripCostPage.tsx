@@ -35,7 +35,7 @@ export function TripCostPage({ api, auth }: Props) {
   const trip = api.getTrip(id)
   /** 금액 팝업을 연 장소 */
   const [editing, setEditing] = useState<{ dayIndex: number; placeId: string } | null>(null)
-  /** 금액 등록 모드 — 켜면 일자별 장소에 금액 버튼이 나오고 여행 전 예약은 숨긴다 */
+  /** 비용 입력 모드 — 켜면 일자별 장소에 비용 버튼이 나오고 여행 전 예약·인원·총 비용은 숨긴다 */
   const [registering, setRegistering] = useState(false)
 
   const fallback = tripPageFallback(api, auth, trip)
@@ -63,7 +63,7 @@ export function TripCostPage({ api, auth }: Props) {
             <Icon name="arrowLeft" size={16} />
             Trip Log
           </Link>
-          {/* 여행 중 쓴 금액 등록 — 켜면 장소마다 [+ 금액] 버튼이 나온다. 정보 화면 [수정] 버튼과 같은 자리·모양 */}
+          {/* 여행 중 쓴 비용 입력 — 켜면 장소마다 [+ 비용] 버튼이 나온다. 정보 화면 [수정] 버튼과 같은 자리·모양 */}
           <div className="detail-top__actions">
             <button
               type="button"
@@ -71,7 +71,7 @@ export function TripCostPage({ api, auth }: Props) {
               onClick={() => setRegistering((value) => !value)}
               aria-pressed={registering}
             >
-              {registering ? '등록 완료' : '금액 등록'}
+              {registering ? '입력 완료' : '비용 입력'}
             </button>
           </div>
         </div>
@@ -90,7 +90,7 @@ export function TripCostPage({ api, auth }: Props) {
           {trip.startDate && trip.endDate && (
             <p className="meta-panel__range">{formatDateRange(trip.startDate, trip.endDate)}</p>
           )}
-          {/* 1인당 금액을 나눌 인원 — 바꾸면 바로 저장. 금액 등록 중에는 숨긴다 */}
+          {/* 1인당 금액을 나눌 인원 — 바꾸면 바로 저장. 비용 입력 중에는 숨긴다 */}
           {!registering && (
             <div className="cost-people" role="group" aria-label="인원">
               <span>1인당 금액 계산 인원</span>
@@ -183,7 +183,7 @@ export function TripCostPage({ api, auth }: Props) {
                         <div className="cost-row__text">
                           <strong title={place.name}>{place.name}</strong>
                         </div>
-                        {/* 금액 등록 모드에서만 버튼 — 누르면 금액 팝업(총 금액 또는 상세 내역) */}
+                        {/* 비용 입력 모드에서만 버튼 — 누르면 비용 팝업(총 비용 또는 상세 내역) */}
                         {!registering ? (
                           <CostAmount cost={place.cost} />
                         ) : (
@@ -191,12 +191,12 @@ export function TripCostPage({ api, auth }: Props) {
                             type="button"
                             className={`cost-row__edit${place.cost === undefined ? ' cost-row__edit--empty' : ''}`}
                             onClick={() => setEditing({ dayIndex, placeId: place.id })}
-                            aria-label={`${place.name} 금액 ${place.cost === undefined ? '추가' : '수정'}`}
+                            aria-label={`${place.name} 비용 ${place.cost === undefined ? '추가' : '수정'}`}
                           >
                             {place.cost === undefined ? (
                               <>
                                 <Icon name="plus" size={13} />
-                                금액
+                                비용
                               </>
                             ) : (
                               <>
@@ -236,7 +236,7 @@ export function TripCostPage({ api, auth }: Props) {
           ))}
         </div>
 
-        {/* 전체 합계 — 티켓 모양(절취선 아래 금액). 금액 등록 중에는 숨긴다 */}
+        {/* 전체 합계 — 티켓 모양(절취선 아래 금액). 비용 입력 중에는 숨긴다 */}
         {!registering && (
           <section className="trip-view__ticket-wrap">
             <div className="trip-view__ticket cost-total">
@@ -258,7 +258,7 @@ export function TripCostPage({ api, auth }: Props) {
                 </ul>
               </div>
               <div className="trip-view__ticket-stub cost-total__stub">
-                <span>전체 금액</span>
+                <span>총 비용</span>
                 {/* 전체값 / 인당값 */}
                 <p className="cost-total__sum">
                   <strong>{formatCost(total)}</strong>
